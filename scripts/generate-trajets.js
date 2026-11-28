@@ -328,13 +328,17 @@ function renderPage(t, r, all, dateMaj = dateReleve()) {
 <div class="page">
 ${renderHeader(false)}
   <div class="breadcrumb"><a href="${SITE_URL}/">Futéroute</a> › <a href="./">Trajets</a> › ${t.depart} → ${t.arrivee}</div>
-  <h1>${t.depart} → ${t.arrivee} : coût du trajet en voiture</h1>
-  <div class="maj">Chiffres mis à jour le ${dateMaj} · estimation, hors trafic</div>
+  <section class="card prix-trajet">
+    <h1>Combien coûte le trajet ${t.depart} – ${t.arrivee} en voiture ?</h1>
+    <p class="prix-aller"><strong>${prixAffiche}</strong> ${peageConnu ? 'pour un aller simple' : '(hors péages) pour un aller simple'}</p>
+    <p>${peageConnu ? `${carburant} de carburant et ${fmtEur(r.coutPeage)} de péages.` : 'Le tarif des péages est inconnu.'} Trajet rapide de ${fmtKm(r.distanceKm)} en ${fmtDuree(r.dureeSec)}.</p>
+${t.slug === 'lyon-geneve' && r.peageSource === 'vinci' ? '<p class="src-note">Le montant VINCI couvre les péages français. Si vous devez acheter la vignette suisse pour cet itinéraire, ajoutez son prix au budget. <a href="https://www.bazg.admin.ch/fr/faq-vignette-et-achat-d-e-vignette">Conditions de la douane suisse</a>.</p>' : ''}
+    <div class="maj">Chiffres mis à jour le ${dateMaj} · estimation, hors trafic</div>
+  </section>
 
   <section class="card decision">
     <h2>Est-ce rentable d’éviter les péages ?</h2>
     <p>${c.texte}</p>
-${t.slug === 'lyon-geneve' && r.peageSource === 'vinci' ? '<p class="src-note">Le montant VINCI couvre les péages français. Si vous devez acheter la vignette suisse pour cet itinéraire, ajoutez son prix au budget. <a href="https://www.bazg.admin.ch/fr/faq-vignette-et-achat-d-e-vignette">Conditions de la douane suisse</a>.</p>' : ''}
     <dl class="mesures">
       <div><dt>${c.gain < 0 ? 'Surcoût net' : 'Économie nette'}</dt><dd>${c.gain === null ? 'Indisponible' : fmtEur(Math.abs(c.gain))}</dd></div>
       <div><dt>Temps de route en plus</dt><dd>${dureeDetour(c.detour)}</dd></div>

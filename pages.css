@@ -89,7 +89,9 @@ details p { color: var(--secondaire); margin: 0 0 14px; }
 .breadcrumb, .maj, .src-note { font-size: .8rem; color: var(--secondaire); }
 .breadcrumb { margin-bottom: 12px; }
 .maj { margin-top: 5px; }
-.decision { border-top: 4px solid var(--bleu); }
+.prix-trajet { border-top: 4px solid var(--bleu); }
+.prix-aller { margin: 10px 0 6px; }
+.prix-aller strong { color: var(--bleu); font-size: clamp(1.65rem, 5vw, 2.2rem); line-height: 1.2; }
 .decision > p, .lecture > p, .lecture > h3 { margin-top: 12px; }
 .mesures {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
