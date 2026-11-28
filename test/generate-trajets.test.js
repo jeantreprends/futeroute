@@ -8,6 +8,15 @@ const zero = { distanceKm: 160, coutCarburant: 23, dureeSec: 7200 };
 
 function fiche(coutPeage, alternative) {
   const html = renderPage(trajet, { ...rapide, coutPeage, zero: alternative }, []);
+  assert.deepEqual(html.match(/<h1>.*?<\/h1>/g), ['<h1>Combien coûte le trajet Lyon – Annecy en voiture ?</h1>']);
+  const carte = html.match(/<section class="card prix-trajet">([\s\S]*?)<\/section>/)[1];
+  assert.ok(html.indexOf(carte) < html.indexOf('<h2>Est-ce rentable'));
+  if (Number.isFinite(coutPeage) && coutPeage >= 0) {
+    assert.ok(carte.includes(`<strong>${(20 + coutPeage).toFixed(2).replace('.', ',')} €</strong> pour un aller simple`));
+  } else {
+    assert.ok(carte.includes('<strong>20,00 € de carburant</strong> (hors péages)'));
+    assert.ok(carte.includes('Le tarif des péages est inconnu.'));
+  }
   const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
   for (const question of schema.mainEntity) {
     assert.ok(html.includes(`<summary>${question.name}</summary><p>${question.acceptedAnswer.text}</p>`));
