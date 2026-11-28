@@ -233,10 +233,12 @@ function relatedLinks(t, all) {
      o.depart === t.arrivee || o.arrivee === t.depart)).slice(0, 8);
 }
 
+const menuSite = fs.readFileSync(path.join(ROOT, 'scripts/menu.html'), 'utf8').trim();
+
 function renderHeader(annuaire) {
   const racine = annuaire ? SITE_URL : '';
   const assets = annuaire ? '../' : '/';
-  return `<header class="entete">
+  return `<header class="entete navigation-site">
   <a class="marque" href="${racine}/" aria-label="Futéroute – calculateur"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1098 169" width="1098" height="169" role="img" aria-label="Futé Route">
   <defs>
     <image id="wordmark" href="${assets}futeroute-logo.webp" width="1098" height="169"/>
@@ -248,11 +250,7 @@ function renderHeader(annuaire) {
   <use href="#wordmark" clip-path="url(#wordmark-right)" transform="translate(-19 0)"/>
   <image href="${assets}logo%20rat%20seul.png" x="324" y="5" width="331" height="156" style="filter:drop-shadow(0 2px 2.5px rgba(18,42,70,.20))"/>
 </svg></a>
-  <nav class="rubriques" aria-label="Navigation principale">
-    <a href="${racine}/">Calculateur</a>
-    <a href="${racine}/trajets/" aria-current="${annuaire ? 'page' : 'location'}">Trajets</a>
-    <a href="${racine}/accueil.html">À propos</a>
-  </nav>
+  ${menuSite}
 </header>`;
 }
 
@@ -323,6 +321,8 @@ function renderPage(t, r, all, dateMaj = dateReleve()) {
 <script type="application/ld+json">${JSON.stringify(faqSchema)}</script>
 <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
 <link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
 </head>
 <body>
 <div class="page">
@@ -397,6 +397,8 @@ function renderComparatif(reussis, dateMaj) {
 <link rel="canonical" href="${SITE_URL}/trajets/${PAGE_COMPARATIF}">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
 </head>
 <body>
 <main class="page">
@@ -442,6 +444,8 @@ function renderIndex(reussis) {
 <link rel="stylesheet" href="./carte.css">
 <script src="../polyline.js" defer></script>
 <script src="./carte.js" defer></script>
+<link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
 </head>
 <body class="page-annuaire">
 <div class="page">

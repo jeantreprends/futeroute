@@ -12,10 +12,12 @@
 <link rel="stylesheet" href="./carte.css">
 <script src="../polyline.js" defer></script>
 <script src="./carte.js" defer></script>
+<link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
 </head>
 <body class="page-annuaire">
 <div class="page">
-<header class="entete">
+<header class="entete navigation-site">
   <a class="marque" href="https://futeroute.fr/" aria-label="Futéroute – calculateur"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1098 169" width="1098" height="169" role="img" aria-label="Futé Route">
   <defs>
     <image id="wordmark" href="../futeroute-logo.webp" width="1098" height="169"/>
@@ -27,11 +29,17 @@
   <use href="#wordmark" clip-path="url(#wordmark-right)" transform="translate(-19 0)"/>
   <image href="../logo%20rat%20seul.png" x="324" y="5" width="331" height="156" style="filter:drop-shadow(0 2px 2.5px rgba(18,42,70,.20))"/>
 </svg></a>
-  <nav class="rubriques" aria-label="Navigation principale">
-    <a href="https://futeroute.fr/">Calculateur</a>
-    <a href="https://futeroute.fr/trajets/" aria-current="page">Trajets</a>
-    <a href="https://futeroute.fr/accueil.html">À propos</a>
+  <details class="menu-site">
+  <summary aria-label="Menu principal"><span aria-hidden="true"></span></summary>
+  <nav aria-label="Navigation principale">
+    <a href="/#cout">Calculateur</a>
+    <a href="/#station">Station la moins chère</a>
+    <a href="/trajets/">Trajets les plus recherchés</a>
+    <a href="/trajets/#carte">Carte des trajets</a>
+    <a href="/trajets/comparatif-sans-peages.html">Comparatif sans péages</a>
+    <a href="/accueil.html">À propos</a>
   </nav>
+</details>
 </header>
   <div class="breadcrumb"><a href="https://futeroute.fr/">Futéroute</a> › Trajets</div>
   <h1>Coût des trajets en voiture</h1>

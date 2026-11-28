@@ -8,10 +8,12 @@
 <link rel="canonical" href="https://futeroute.fr/trajets/comparatif-sans-peages.html">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/pages.css">
+<link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
 </head>
 <body>
 <main class="page">
-<header class="entete">
+<header class="entete navigation-site">
   <a class="marque" href="/" aria-label="Futéroute – calculateur"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1098 169" width="1098" height="169" role="img" aria-label="Futé Route">
   <defs>
     <image id="wordmark" href="/futeroute-logo.webp" width="1098" height="169"/>
@@ -23,11 +25,17 @@
   <use href="#wordmark" clip-path="url(#wordmark-right)" transform="translate(-19 0)"/>
   <image href="/logo%20rat%20seul.png" x="324" y="5" width="331" height="156" style="filter:drop-shadow(0 2px 2.5px rgba(18,42,70,.20))"/>
 </svg></a>
-  <nav class="rubriques" aria-label="Navigation principale">
-    <a href="/">Calculateur</a>
-    <a href="/trajets/" aria-current="location">Trajets</a>
+  <details class="menu-site">
+  <summary aria-label="Menu principal"><span aria-hidden="true"></span></summary>
+  <nav aria-label="Navigation principale">
+    <a href="/#cout">Calculateur</a>
+    <a href="/#station">Station la moins chère</a>
+    <a href="/trajets/">Trajets les plus recherchés</a>
+    <a href="/trajets/#carte">Carte des trajets</a>
+    <a href="/trajets/comparatif-sans-peages.html">Comparatif sans péages</a>
     <a href="/accueil.html">À propos</a>
   </nav>
+</details>
 </header>
   <div class="breadcrumb"><a href="/">Futéroute</a> › <a href="./">Trajets</a> › Comparatif sans péages</div>
   <h1>Sur quels trajets éviter les péages rapporte-t-il le plus par heure de détour ?</h1>
