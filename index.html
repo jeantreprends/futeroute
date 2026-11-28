@@ -1941,11 +1941,13 @@
         .catch(() => {});
     }
   </script>
+<link rel="stylesheet" href="/navigation.css">
+<script defer src="/navigation.js"></script>
 </head>
 <body>
 <div class="page">
 
-  <div class="header">
+  <div class="header navigation-site">
     <!-- Compte (Supabase) : bouton masqué tant que la config n'est pas renseignée -->
     <button type="button" class="account-btn" id="accountBtn" style="display:none;" onclick="toggleAccountCard()" aria-label="Mon compte">👤<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4.5"/><path d="M3 22a9 9 0 0 1 18 0Z"/></svg></button>
     <h1>
@@ -1962,10 +1964,17 @@
       </svg>
     </h1>
     <div class="tagline" hidden>Comparez le coût de vos itinéraires et trouvez où faire le plein.</div>
-    <nav class="mode-nav" aria-label="Outils Futéroute">
-      <a href="#cout" data-mode="cout">Coût du trajet</a>
-      <a href="#station" data-mode="station">Station la moins chère</a>
-    </nav>
+    <details class="menu-site">
+  <summary aria-label="Menu principal"><span aria-hidden="true"></span></summary>
+  <nav aria-label="Navigation principale">
+    <a href="/#cout">Calculateur</a>
+    <a href="/#station">Station la moins chère</a>
+    <a href="/trajets/">Trajets les plus recherchés</a>
+    <a href="/trajets/#carte">Carte des trajets</a>
+    <a href="/trajets/comparatif-sans-peages.html">Comparatif sans péages</a>
+    <a href="/accueil.html">À propos</a>
+  </nav>
+</details>
   </div>
 
   <!-- Mon compte : connexion par lien magique (e-mail, sans mot de passe) et
@@ -3667,10 +3676,6 @@ function resetResultat(keepScope) {
 // chère (recherche indépendante autour d'une position donnée).
 function setMainMode(mode, updateHash) {
   document.querySelector('.page').classList.toggle('station-mode', mode === 'station');
-  document.querySelectorAll('.mode-nav a').forEach(link => {
-    if (link.dataset.mode === mode) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
-  });
   document.getElementById('modeCout').style.display = mode === 'cout' ? '' : 'none';
   document.getElementById('modeStation').style.display = mode === 'station' ? '' : 'none';
   // Lien distinct par onglet (#cout / #station), pour pouvoir le partager ou

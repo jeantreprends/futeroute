@@ -1,0 +1,27 @@
+.entete.navigation-site,.header.navigation-site {
+  position:relative;z-index:1100;display:flex;align-items:center;gap:8px;
+  min-height:60px;padding:8px 14px;margin:0 0 18px;background:white;
+  border:1px solid #d9e2e9;border-radius:12px;box-sizing:border-box;text-align:left;
+}
+.navigation-site .marque,.navigation-site h1:first-of-type {width:min(155px,46%);display:block;flex:none;margin:0 auto 0 0}
+.navigation-site .marque svg,.navigation-site h1 svg {display:block;width:100%;height:auto}
+.navigation-site .account-btn {position:static;order:1;flex:none;margin:0}
+.menu-site {position:relative;order:2;margin:0;border:0;color:#203e59;font:normal 14px/1.4 'Segoe UI',Arial,sans-serif}
+.menu-site summary {display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:#203e59;cursor:pointer;list-style:none}
+.menu-site summary::-webkit-details-marker {display:none}
+.menu-site summary::after {display:none}
+.menu-site summary:hover,.menu-site summary:focus-visible {background:#eef4fa}
+.menu-site summary span,.menu-site summary span::before,.menu-site summary span::after {display:block;width:19px;height:2px;border-radius:1px;background:currentColor}
+.menu-site summary span {position:relative}
+.menu-site summary span::before,.menu-site summary span::after {position:absolute;content:"";left:0;top:-6px}
+.menu-site summary span::after {top:6px}
+.menu-site[open] summary span {background:transparent}
+.menu-site[open] summary span::before {top:0;transform:rotate(45deg)}
+.menu-site[open] summary span::after {top:0;transform:rotate(-45deg)}
+.menu-site nav {position:absolute;right:0;top:calc(100% + 4px);display:grid;width:min(245px,calc(100vw - 54px));box-sizing:border-box;padding:7px;border:1px solid #d2dfe9;border-radius:10px;background:white;box-shadow:0 9px 25px #172e4626;max-height:70vh;overflow:auto}
+.menu-site:not([open]) nav {display:none}
+.menu-site nav a {display:block;padding:9px 11px;text-align:left;font-size:14px;font-weight:600;line-height:1.4;color:#243e54;text-decoration:none;border-radius:6px}
+.menu-site nav a:hover,.menu-site nav a:focus-visible {background:#edf4fa}
+.menu-site nav a[aria-current] {color:#105c9e;background:#eaf3fc}
+.menu-site :is(a,summary):focus-visible {outline:2px solid #1769c2;outline-offset:-2px}
+@media print {.navigation-site .menu-site,.navigation-tech {display:none!important}}
