@@ -7,21 +7,21 @@
 .navigation-site .logo-bandeau {display:block;width:100%;height:auto}
 .navigation-site .account-btn {position:static;order:1;flex:none;margin:0}
 .menu-site {position:relative;order:2;margin:0;border:0;color:#203e59;font:normal 14px/1.4 'Segoe UI',Arial,sans-serif}
-.menu-site summary {display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:#203e59;cursor:pointer;list-style:none}
+.menu-site :is(summary,button) {appearance:none;display:grid;place-items:center;box-sizing:border-box;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:8px;background:transparent;color:#203e59;cursor:pointer;list-style:none}
 .menu-site summary::-webkit-details-marker {display:none}
-.menu-site summary::after {display:none}
-.menu-site summary:hover,.menu-site summary:focus-visible {background:#eef4fa}
-.menu-site summary span,.menu-site summary span::before,.menu-site summary span::after {display:block;width:19px;height:2px;border-radius:1px;background:currentColor}
-.menu-site summary span {position:relative}
-.menu-site summary span::before,.menu-site summary span::after {position:absolute;content:"";left:0;top:-6px}
-.menu-site summary span::after {top:6px}
-.menu-site[open] summary span {background:transparent}
-.menu-site[open] summary span::before {top:0;transform:rotate(45deg)}
-.menu-site[open] summary span::after {top:0;transform:rotate(-45deg)}
+.menu-site :is(summary,button)::after {display:none}
+.menu-site :is(summary,button):hover,.menu-site :is(summary,button):focus-visible {background:#eef4fa}
+.menu-site :is(summary,button) span,.menu-site :is(summary,button) span::before,.menu-site :is(summary,button) span::after {display:block;width:19px;height:2px;border-radius:1px;background:currentColor}
+.menu-site :is(summary,button) span {position:relative}
+.menu-site :is(summary,button) span::before,.menu-site :is(summary,button) span::after {position:absolute;content:"";left:0;top:-6px}
+.menu-site :is(summary,button) span::after {top:6px}
+.menu-site :is(details[open] > summary,button[aria-expanded="true"]) span {background:transparent}
+.menu-site :is(details[open] > summary,button[aria-expanded="true"]) span::before {top:0;transform:rotate(45deg)}
+.menu-site :is(details[open] > summary,button[aria-expanded="true"]) span::after {top:0;transform:rotate(-45deg)}
 .menu-site nav {position:absolute;right:0;top:calc(100% + 4px);display:grid;width:min(245px,calc(100vw - 54px));box-sizing:border-box;padding:7px;border:1px solid #d2dfe9;border-radius:10px;background:white;box-shadow:0 9px 25px #172e4626;max-height:70vh;overflow:auto}
-.menu-site:not([open]) nav {display:none}
+details.menu-site:not([open]) nav,.menu-site nav[hidden] {display:none}
 .menu-site nav a {display:block;padding:9px 11px;text-align:left;font-size:14px;font-weight:600;line-height:1.4;color:#243e54;text-decoration:none;border-radius:6px}
 .menu-site nav a:hover,.menu-site nav a:focus-visible {background:#edf4fa}
 .menu-site nav a[aria-current] {color:#105c9e;background:#eaf3fc}
-.menu-site :is(a,summary):focus-visible {outline:2px solid #1769c2;outline-offset:-2px}
+.menu-site :is(a,summary,button):focus-visible {outline:2px solid #1769c2;outline-offset:-2px}
 @media print {.navigation-site .menu-site,.navigation-tech {display:none!important}}

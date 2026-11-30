@@ -311,8 +311,8 @@ function renderPage(t, r, all, dateMaj = dateReleve()) {
 <script type="application/ld+json">${JSON.stringify(faqSchema)}</script>
 <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
 <link rel="stylesheet" href="/pages.css">
-<link rel="stylesheet" href="/navigation.css?v=logo-marine">
-<script defer src="/navigation.js"></script>
+<link rel="stylesheet" href="/navigation.css?v=menu-2">
+<script defer src="/navigation.js?v=menu-2"></script>
 </head>
 <body>
 <div class="page">
@@ -387,8 +387,8 @@ function renderComparatif(reussis, dateMaj) {
 <link rel="canonical" href="${SITE_URL}/trajets/${PAGE_COMPARATIF}">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/pages.css">
-<link rel="stylesheet" href="/navigation.css?v=logo-marine">
-<script defer src="/navigation.js"></script>
+<link rel="stylesheet" href="/navigation.css?v=menu-2">
+<script defer src="/navigation.js?v=menu-2"></script>
 </head>
 <body>
 <main class="page">
@@ -434,8 +434,8 @@ function renderIndex(reussis) {
 <link rel="stylesheet" href="./carte.css">
 <script src="../polyline.js" defer></script>
 <script src="./carte.js" defer></script>
-<link rel="stylesheet" href="/navigation.css?v=logo-marine">
-<script defer src="/navigation.js"></script>
+<link rel="stylesheet" href="/navigation.css?v=menu-2">
+<script defer src="/navigation.js?v=menu-2"></script>
 </head>
 <body class="page-annuaire">
 <div class="page">

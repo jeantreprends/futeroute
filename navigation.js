@@ -1,8 +1,27 @@
 (() => {
-  const menu = document.querySelector('.menu-site');
-  if (!menu) return;
-  const bouton = menu.querySelector('summary');
-  const liens = [...menu.querySelectorAll('a')];
+  const repli = document.querySelector('details.menu-site');
+  if (!repli) return;
+
+  // Le HTML conserve un menu natif quand JavaScript est désactivé.
+  const resume = repli.querySelector('summary');
+  const panneau = repli.querySelector('nav');
+  const menu = document.createElement('div');
+  menu.className = repli.className;
+  const bouton = document.createElement('button');
+  bouton.type = 'button';
+  bouton.setAttribute('aria-label', resume.getAttribute('aria-label'));
+  bouton.append(...resume.childNodes);
+  panneau.id = 'navigation-principale';
+  bouton.setAttribute('aria-controls', panneau.id);
+  function afficher(ouvert) {
+    panneau.hidden = !ouvert;
+    bouton.setAttribute('aria-expanded', String(ouvert));
+  }
+  afficher(false);
+  menu.append(bouton, panneau);
+  repli.replaceWith(menu);
+
+  const liens = [...panneau.querySelectorAll('a')];
   const chemin = location.pathname.replace(/index\.html$/, '');
   function section() {
     if (chemin === '/') return location.hash === '#station' ? '/#station' : '/#cout';
@@ -21,15 +40,26 @@
       else a.removeAttribute('aria-current');
     });
   }
-  menu.addEventListener('toggle', actualiser);
-  window.addEventListener('hashchange', actualiser);
-  document.addEventListener('click', e => {
-    if (menu.open && (!menu.contains(e.target) || e.target.closest('a'))) menu.open = false;
+  bouton.addEventListener('click', () => {
+    actualiser();
+    afficher(panneau.hidden);
   });
-  document.addEventListener('focusin', e => { if (!menu.contains(e.target)) menu.open = false; });
+  function fermerSiExterieur(e) {
+    if (!panneau.hidden && !menu.contains(e.target)) afficher(false);
+  }
+  document.addEventListener('pointerdown', fermerSiExterieur, true);
+  document.addEventListener('click', fermerSiExterieur, true);
+  document.addEventListener('focusin', fermerSiExterieur);
+  panneau.addEventListener('click', e => {
+    if (e.target.closest('a')) afficher(false);
+  }, true);
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && menu.open) { menu.open = false; bouton.focus(); }
+    if (e.key === 'Escape' && !panneau.hidden) {
+      afficher(false);
+      bouton.focus();
+    }
   });
-  window.addEventListener('pageshow', () => { menu.open = false; actualiser(); });
+  window.addEventListener('hashchange', () => { afficher(false); actualiser(); });
+  window.addEventListener('pageshow', () => { afficher(false); actualiser(); });
   actualiser();
 })();
