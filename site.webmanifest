@@ -1,0 +1,20 @@
+{
+  "name": "Futéroute",
+  "short_name": "Futéroute",
+  "description": "Coût carburant, péages et station la moins chère pour vos trajets",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#eef2f6",
+  "theme_color": "#1565c0",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icone-webapp.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./",
+  "scope": "./"
+}

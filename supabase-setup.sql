@@ -1,4 +1,4 @@
--- Tratjet — initialisation Supabase (à exécuter une seule fois dans
+-- Futéroute — initialisation Supabase (à exécuter une seule fois dans
 -- SQL Editor > New query, sur supabase.com).
 --
 -- Une ligne par utilisateur : ses véhicules et trajets favoris en JSON.
