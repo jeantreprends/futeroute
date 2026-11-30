@@ -18,7 +18,7 @@ Pour réintégrer : recoller chaque bloc ci-dessous à son emplacement d'origine
 ```js
 // URL du relais Cloudflare Worker qui appelle TollGuru (contourne le blocage CORS).
 // ⚠️ Colle ici l'URL de TON Worker, ex : https://peage.toncompte.workers.dev
-const TOLL_PROXY_URL = 'https://peage.jeanlorilleux37.workers.dev/';
+const TOLL_PROXY_URL = 'https://peage.futeroute-services.workers.dev/';
 ```
 (cette ligne existe toujours — le Worker sert aussi de relais pour Vinci et
 ViaMichelin, elle n'a pas été retirée)
