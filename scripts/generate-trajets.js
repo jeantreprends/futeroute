@@ -308,6 +308,7 @@ function renderPage(t, r, all, dateMaj = dateReleve()) {
 <meta property="og:image" content="${SITE_URL}/logo%20trajet%20rat.png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="96x96" href="../favicon.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon-rat.svg">
 <script type="application/ld+json">${JSON.stringify(faqSchema)}</script>
 <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
 <link rel="stylesheet" href="/pages.css">
@@ -386,6 +387,7 @@ function renderComparatif(reussis, dateMaj) {
 <meta name="description" content="Quels trajets sans péages économisent le plus par heure de route supplémentaire ? Comparez les euros, les minutes et les coûts détaillés du relevé Futéroute.">
 <link rel="canonical" href="${SITE_URL}/trajets/${PAGE_COMPARATIF}">
 <link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-rat.svg">
 <link rel="stylesheet" href="/pages.css">
 <link rel="stylesheet" href="/navigation.css?v=menu-2">
 <script defer src="/navigation.js?v=menu-2"></script>
@@ -430,6 +432,7 @@ function renderIndex(reussis) {
 <link rel="canonical" href="${SITE_URL}/trajets/">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="96x96" href="../favicon.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="../favicon-rat.svg">
 <link rel="stylesheet" href="../pages.css">
 <link rel="stylesheet" href="./carte.css">
 <script src="../polyline.js" defer></script>
