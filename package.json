@@ -1,5 +1,5 @@
 {
-  "name": "tratjet-tools",
+  "name": "futeroute-tools",
   "private": true,
   "description": "Outillage de génération (pages trajet SEO). Le site lui-même (index.html) n'a aucune dépendance ni build.",
   "scripts": {

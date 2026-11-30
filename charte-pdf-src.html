@@ -78,6 +78,12 @@
   .logos .lg { text-align: center; font-size: 6pt; color: #90a4ae; }
   .logos img { height: 30px; object-fit: contain; display: block; margin: 0 auto 2px; }
   .logos .dark { background: #33404f; border-radius: 6px; padding: 3px 6px; }
+  @media print {
+    .head .t1, .trow .nom-marque {
+      background: none !important;
+      -webkit-text-fill-color: #0f1729 !important;
+    }
+  }
 </style>
 <link rel="stylesheet" href="/navigation.css?v=menu-2">
 <script defer src="/navigation.js?v=menu-2"></script>
@@ -141,7 +147,7 @@
 
   <div class="cell">
     <h2>Typographie</h2>
-    <div class="trow"><span style="font-family:'Sora',sans-serif;font-size:13pt;font-weight:700;background:linear-gradient(135deg,#0f1729,#29405e);-webkit-background-clip:text;background-clip:text;color:transparent;"><span style="color:#e2971a;-webkit-text-fill-color:#e2971a;font-weight:800;">Futé</span>route</span><span class="tspec">Sora 700 · logotype uniquement</span></div>
+    <div class="trow"><span class="nom-marque" style="font-family:'Sora',sans-serif;font-size:13pt;font-weight:700;background:linear-gradient(135deg,#0f1729,#29405e);-webkit-background-clip:text;background-clip:text;color:transparent;"><span style="color:#e2971a;-webkit-text-fill-color:#e2971a;font-weight:800;">Futé</span>route</span><span class="tspec">Sora 700 · logotype uniquement</span></div>
     <div class="trow"><span style="font-size:6.5pt;font-weight:700;text-transform:uppercase;letter-spacing:0.09em;color:#98a6b6;">TITRE DE CARTE</span><span class="tspec">SegoeUI 700 · 10.5px · caps</span></div>
     <div class="trow"><span style="font-size:9pt;font-weight:700;color:#455060;">Titre de section</span><span class="tspec">SegoeUI 700 · 14px · #455060</span></div>
     <div class="trow"><span style="font-size:8.5pt;">Texte courant</span><span class="tspec">SegoeUI 400 · 13-14px · #1a2433</span></div>
@@ -153,7 +159,7 @@
     <div class="logos">
       <div class="lg"><img src="logo trajet rat.png" alt="">Icône appli<br>(cartouche bleu)</div>
       <div class="lg"><span class="dark" style="display:inline-block;"><img src="logo rat seul.png" alt="" style="height:24px;"></span>Détourée : animations<br>(chargement)</div>
-      <div style="font-size:6.5pt;color:#455060;flex:1;">Le « rat » du nom : <b>toujours</b> orange <code>#e2971a</code>. Ne pas déformer ni recolorer la mascotte. Version cartouche = icône/partage seulement.</div>
+      <div style="font-size:6.5pt;color:#455060;flex:1;">« Futé » : <b>toujours</b> orange <code>#e2971a</code>. Ne pas déformer ni recolorer la mascotte. Version cartouche = icône/partage seulement.</div>
     </div>
   </div>
 
