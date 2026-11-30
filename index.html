@@ -165,12 +165,14 @@
     .account-logout:hover { border-color: #c62828; color: #c62828; }
     .header h1 { width: min(340px, calc(100% - 84px)); margin: 0 auto; }
     .header h1 svg { display: block; width: 100%; height: auto; }
+    .header.navigation-site { flex-wrap: wrap; }
     .header .tagline {
-      font-size: 13px;
-      color: #607080;
-      margin-top: 8px;
+      order: 3;
+      flex: 0 0 100%;
+      margin: 0 0 6px;
+      font-size: 14px;
       line-height: 1.5;
-      padding: 0 12px;
+      color: #435970;
     }
 
     /* Carte */
@@ -422,7 +424,6 @@
     #stationPosStatus { white-space: normal; }
     #cheapestNoteStation { margin: 0; }
     @media (min-width: 1040px) {
-      .station-mode .tagline { max-width: 640px; margin-inline: auto; }
       .station-fields .param-row { display: block; }
       .station-fields .param-label { width: auto; margin-bottom: 8px; }
       .station-fields .lieu-controls { flex-wrap: wrap; }
@@ -1734,7 +1735,6 @@
     .nav-icon-btn.waze img { width: 14px; height: 14px; }
     /* Navigation et formulaires */
     :root { --rayon-commande: 8px; --rayon-carte: 12px; }
-    .header .tagline { margin-top: 6px; color: #54677e; }
     .mode-nav { gap: 0; width: fit-content; max-width: 100%; margin: 16px auto 0; border-bottom: 1px solid #c5d2df; }
     .mode-nav a { margin-bottom: -1px; padding: 10px clamp(6px, 2vw, 19px); color: #4d657d; }
     .mode-nav a[aria-current] { color: #0b57a4; border-bottom: 3px solid #1976d2; }
@@ -1953,7 +1953,6 @@
     <h1>
       <img class="logo-bandeau" src="futeroute-logo-bandeau.svg" width="1098" height="169" alt="Futéroute">
     </h1>
-    <div class="tagline" hidden>Comparez le coût de vos itinéraires et trouvez où faire le plein.</div>
     <details class="menu-site">
   <summary aria-label="Menu principal"><span aria-hidden="true"></span></summary>
   <nav aria-label="Navigation principale">
@@ -1965,6 +1964,7 @@
     <a href="/accueil.html">À propos</a>
   </nav>
 </details>
+    <p class="tagline">Renseignez votre départ, votre destination et la consommation de votre véhicule. Futéroute vous indique où faire le plein au meilleur prix sur votre trajet, calcule votre budget carburant et péages, et vous indique si éviter les péages vaut le détour&nbsp;!</p>
   </div>
 
   <!-- Mon compte : connexion par lien magique (e-mail, sans mot de passe) et
