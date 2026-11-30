@@ -239,17 +239,7 @@ function renderHeader(annuaire) {
   const racine = annuaire ? SITE_URL : '';
   const assets = annuaire ? '../' : '/';
   return `<header class="entete navigation-site">
-  <a class="marque" href="${racine}/" aria-label="Futéroute – calculateur"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1098 169" width="1098" height="169" role="img" aria-label="Futé Route">
-  <defs>
-    <image id="wordmark" href="${assets}futeroute-logo.webp" width="1098" height="169"/>
-    <clipPath id="wordmark-left"><path d="M0 0H360V107H324L341 121Q338 129 330 133L320 138V169H0Z"/></clipPath>
-    <clipPath id="wordmark-right"><rect x="658" width="440" height="169"/></clipPath>
-  </defs>
-  <use href="#wordmark" clip-path="url(#wordmark-left)" transform="translate(6 0)"/>
-  <path transform="translate(6 0)" fill="#fcb00f" d="M324 109L341 121Q338 129 329 133L322 132L319 118Z"/>
-  <use href="#wordmark" clip-path="url(#wordmark-right)" transform="translate(-19 0)"/>
-  <image href="${assets}logo%20rat%20seul.png" x="324" y="5" width="331" height="156" style="filter:drop-shadow(0 2px 2.5px rgba(18,42,70,.20))"/>
-</svg></a>
+  <a class="marque" href="${racine}/" aria-label="Futéroute – calculateur"><img class="logo-bandeau" src="${assets}futeroute-bandeau-marine.webp" width="1098" height="169" alt="Futéroute"></a>
   ${menuSite}
 </header>`;
 }
@@ -321,7 +311,7 @@ function renderPage(t, r, all, dateMaj = dateReleve()) {
 <script type="application/ld+json">${JSON.stringify(faqSchema)}</script>
 <script type="application/ld+json">${JSON.stringify(breadcrumbSchema)}</script>
 <link rel="stylesheet" href="/pages.css">
-<link rel="stylesheet" href="/navigation.css">
+<link rel="stylesheet" href="/navigation.css?v=logo-marine">
 <script defer src="/navigation.js"></script>
 </head>
 <body>
@@ -397,7 +387,7 @@ function renderComparatif(reussis, dateMaj) {
 <link rel="canonical" href="${SITE_URL}/trajets/${PAGE_COMPARATIF}">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="stylesheet" href="/pages.css">
-<link rel="stylesheet" href="/navigation.css">
+<link rel="stylesheet" href="/navigation.css?v=logo-marine">
 <script defer src="/navigation.js"></script>
 </head>
 <body>
@@ -444,7 +434,7 @@ function renderIndex(reussis) {
 <link rel="stylesheet" href="./carte.css">
 <script src="../polyline.js" defer></script>
 <script src="./carte.js" defer></script>
-<link rel="stylesheet" href="/navigation.css">
+<link rel="stylesheet" href="/navigation.css?v=logo-marine">
 <script defer src="/navigation.js"></script>
 </head>
 <body class="page-annuaire">
