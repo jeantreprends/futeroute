@@ -7,8 +7,8 @@
 .navigation-site .marque svg,.navigation-site h1 svg {display:block;width:100%;height:auto}
 .navigation-site svg image[href$="logo%20rat%20seul.png"] {
   /* Le filtre intégré au SVG doit céder la place au contour du bandeau. */
-  filter:drop-shadow(1.5px 0 0 #192f4a) drop-shadow(-1.5px 0 0 #192f4a)
-         drop-shadow(0 1.5px 0 #192f4a) drop-shadow(0 -1.5px 0 #192f4a) !important;
+  filter:drop-shadow(5px 0 0 #192f4a) drop-shadow(-5px 0 0 #192f4a)
+         drop-shadow(0 5px 0 #192f4a) drop-shadow(0 -5px 0 #192f4a) !important;
 }
 .navigation-site .account-btn {position:static;order:1;flex:none;margin:0}
 .menu-site {position:relative;order:2;margin:0;border:0;color:#203e59;font:normal 14px/1.4 'Segoe UI',Arial,sans-serif}
