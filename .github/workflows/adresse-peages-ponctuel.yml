@@ -1,0 +1,41 @@
+name: Mise à jour ponctuelle de l’adresse des péages
+on:
+  push:
+    branches: [maintenance/appliquer-adresse-peages]
+permissions:
+  contents: write
+jobs:
+  modifier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Appliquer le changement aux deux fichiers
+        run: |
+          git switch --detach b4cad0b7dc1b0102a8b34a08ee9a9a704cd53f9b
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          for name in ('index.html', 'archive/tollguru.md'):
+              path = Path(name)
+              content, count = re.subn(rb'https://peage\.[a-z0-9-]+\.workers\.dev/', b'https://peage.futeroute-services.workers.dev/', path.read_bytes())
+              assert count == 1
+              path.write_bytes(content)
+          PY
+          git add -- index.html archive/tollguru.md
+          test "$(git write-tree)" = 8a9fb61b5095cd70fae5231fdde5043b24b2b62d
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Utiliser la nouvelle adresse publique du relais de péages"
+          git push origin HEAD:refs/heads/fix/adresse-publique-peages
+      - name: Vérifier le tarif de Paris à Bordeaux
+        run: |
+          node - <<'JS'
+          const fs=require('node:fs'),vm=require('node:vm');
+          const html=fs.readFileSync('index.html','utf8');
+          const fn=html.slice(html.indexOf('async function getTollsVinci('),html.indexOf('async function getTollsViaMichelin('));
+          const enc=html.match(/function encodePolyline\([\s\S]*?\n\}/);
+          const context=vm.createContext({fetch,Date,TOLL_PROXY_URL:'https://peage.futeroute-services.workers.dev/'});
+          vm.runInContext(fs.readFileSync('polyline.js','utf8')+'\n'+(enc?enc[0]:'')+'\n'+fn,context);
+          const route={polyline:JSON.parse(fs.readFileSync('trajets/traces-routiers.json'))['paris-bordeaux'],distanceKm:584,dureeSec:20000};
+          context.getTollsVinci(route).then(r=>{if(!(r?.cost>0))throw Error('Tarif non confirmé');console.log('Paris–Bordeaux : '+r.cost.toFixed(2)+' EUR de péages');});
+          JS
