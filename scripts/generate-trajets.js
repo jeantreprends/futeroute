@@ -239,7 +239,7 @@ function renderHeader(annuaire) {
   const racine = annuaire ? SITE_URL : '';
   const assets = annuaire ? '../' : '/';
   return `<header class="entete navigation-site">
-  <a class="marque" href="${racine}/" aria-label="Futéroute – calculateur"><img class="logo-bandeau" src="${assets}futeroute-bandeau-marine.webp" width="1098" height="169" alt="Futéroute"></a>
+  <a class="marque" href="${racine}/" aria-label="Futéroute – calculateur"><img class="logo-bandeau" src="${assets}futeroute-logo-bandeau.svg" width="1098" height="169" alt="Futéroute"></a>
   ${menuSite}
 </header>`;
 }
