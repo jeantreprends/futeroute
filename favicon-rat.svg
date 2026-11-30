@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -116 432 432"><title>Futéroute</title><g stroke-linecap="round" stroke-linejoin="round">
+    <style>.contour { stroke: #02236e; stroke-width: 5.6; }
+    @media (max-width: 48px) { .contour { stroke-width: 9; } }
+    @media (max-width: 24px) { .contour { stroke-width: 16; } }</style>
+    <path class="contour" fill="white" d="M55 153 C28.5 160 0 147 0 113 C0 94.5 10.5 81 24 80.5 C32 80.1 33 91 25.2 92.5 C13.3 95.6 8.3 108.6 12.6 122.2 C17.2 137.2 29.1 144 47.9 141.7 L56.2 140.7 C62.7 94.5 91.8 55.6 142 33.3 C139.8 16.5 148.4 2.7 164 .9 C177.8 -.8 188.6 8.1 192.4 22.6 C235.2 19.4 264.9 31 301.7 53.9 C323.2 67.3 336.6 74 354.8 78 C377 83 394 96 393 117 C392 140 374 158 346 166 H57 Q55 166 55 164 Z"/>
+    <path fill="#3162af" d="M199 44 C216 36 232 33 248 36 C274 40 288 53 285 72 H201 Z"/>
+    <g fill="#0d47a1"><circle cx="167" cy="26" r="12"/><circle cx="335" cy="96" r="10"/></g>
+    <g fill="none" stroke="#ffb703">
+      <path d="M355 78 C377 83 394 96 393 117 Q393 123 390 127" stroke-width="9"/>
+      <path d="M394 105 L419 100 M394 116 H421 M392 126 L417 134" stroke-width="5.6"/>
+    </g>
+    <g class="contour" fill="#ffb703"><circle cx="113" cy="166" r="33.4"/><circle cx="297" cy="166" r="33.4"/></g>
+    <g fill="#0d47a1"><circle cx="113" cy="166" r="14"/><circle cx="297" cy="166" r="14"/></g>
+  </g>
+</svg>
