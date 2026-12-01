@@ -2299,6 +2299,7 @@
 </div>
 <script src="./polyline.js"></script>
 <script src="./peages-a69.js?v=1"></script>
+<script src="./noms-peages.js?v=1"></script>
 <script>
 // Débogage : ?peage=vinci ou ?peage=viamichelin force un repli péages
 // spécifique (sans passer par les autres sources ni le cache), pour pouvoir
@@ -5922,9 +5923,9 @@ const TOLL_PROXY_URL = 'https://peage.futeroute-services.workers.dev/';
 // recalculé à chaque fois.
 function tollCacheKey(c1, c2) {
   const r = n => n.toFixed(4); // ~11 m de précision, suffisant pour identifier un trajet
-  // Préfixe "toll7" : invalide les anciens prix, dont les sous-totaux A69.
+  // Préfixe "toll8" : renouvelle les anciens libellés « Tronçon ».
   // À incrémenter à chaque changement de source ou de format de détail.
-  return 'toll7:' + r(c1[1]) + ',' + r(c1[0]) + '>' + r(c2[1]) + ',' + r(c2[0]);
+  return 'toll8:' + r(c1[1]) + ',' + r(c1[0]) + '>' + r(c2[1]) + ',' + r(c2[0]);
 }
 function tollCacheGet(key) {
   try { const v = localStorage.getItem(key); return v === null ? undefined : JSON.parse(v); }
@@ -6073,10 +6074,12 @@ async function getTollsVinci(route) {
     if (!tarifs.length) return null;
 
     const cost = tarifs.reduce((somme, t) => somme + t.price, 0);
-    // L'API tarifaire ne fournit pas ici de libellé public fiable pour chaque
-    // section : on garde un numéro de tronçon plutôt que d'afficher les codes
-    // internes des gares comme s'il s'agissait de noms.
-    const details = tarifs.map((t, i) => ({ label: 'Tronçon ' + (i + 1), price: t.price }));
+    // Les codes appartiennent à chaque tarif, pas à la position dans le tracé.
+    // Les tarifs et leur ordre sont inchangés si un nom manque au registre.
+    const details = tarifs.map((t, i) => ({
+      label: typeof nomTarifVinci === 'function' ? nomTarifVinci(t, i) : 'Tronçon ' + (i + 1),
+      price: t.price,
+    }));
     return { cost, details, source: 'vinci' };
   } catch (e) {
     return null;
