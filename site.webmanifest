@@ -9,7 +9,7 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "icone-webapp.svg",
+      "src": "icone-webapp.svg?v=bleu-uni",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
