@@ -2241,7 +2241,7 @@
             <div class="param-label">Lieu</div>
             <div class="param-input">
               <div class="autocomplete-wrap">
-                <input type="text" id="stationAdresse" class="point-input" autocomplete="off" placeholder="Adresse ou position actuelle" oninput="onStationAdresseInput(this)" onfocus="showFavoritesIfEmpty(this)">
+                <input type="text" id="stationAdresse" class="point-input" autocomplete="off" placeholder="Adresse ou position actuelle" oninput="onStationAdresseInput(this)" onfocus="ouvrirFavoris(this)">
                 <button type="button" class="clear-address" aria-label="Effacer le lieu" onclick="effacerAdresse(this)">×</button>
                 <div class="autocomplete-list"></div>
               </div>
@@ -3318,79 +3318,58 @@ function fermerSuggestions() {
     champSuggestions = null;
   }
 }
-// Propose les favoris dans la liste de suggestions quand le champ est vide et
-// prend le focus (avant même d'avoir tapé un caractère).
-function showFavoritesIfEmpty(input) {
-  if (input.readOnly || input.value.trim().length > 0) return;
-  const list = input.parentElement.querySelector('.autocomplete-list');
-  if (!list) return;
-  fermerSuggestions();
-  const favs = getFavPlaces();
-  if (!favs.length) return;
-  champSuggestions = input;
-  list.innerHTML = '';
-  favs.slice(0, 6).forEach(label => {
-    const div = document.createElement('div');
-    div.className = 'autocomplete-item';
-    div.textContent = '★ ' + label;
-    div.addEventListener('mousedown', e => {
-      e.preventDefault();
+// Au focus, proposer tous les favoris. Pendant la saisie, garder uniquement
+// ceux qui correspondent au texte, puis compléter avec les résultats réseau.
+function normaliserAdresse(label) {
+  return (label || '').trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
+
+function afficherSuggestions(input, favoris, lieux = []) {
+  const liste = input.parentElement.querySelector('.autocomplete-list');
+  const vus = new Set();
+  liste.replaceChildren();
+  function ajouter(label, texte) {
+    const cle = normaliserAdresse(label);
+    if (!cle || vus.has(cle) || vus.size >= 6) return;
+    vus.add(cle);
+    const item = document.createElement('div');
+    item.className = 'autocomplete-item';
+    item.textContent = texte;
+    item.addEventListener('mousedown', e => e.preventDefault());
+    item.addEventListener('click', () => {
       input.value = label;
       fermerSuggestions();
       resetResultat();
       syncStarForInput(input);
     });
-    list.appendChild(div);
-  });
-  list.style.display = 'block';
+    liste.appendChild(item);
+  }
+  favoris.forEach(label => ajouter(label, '★ ' + label));
+  lieux.forEach(lieu => ajouter(lieu.label, lieu.displayLabel || lieu.label));
+  liste.style.display = vus.size ? 'block' : 'none';
 }
 
-// Autocomplétion d'adresses pour un champ donné (suggestions ORS, France d'abord).
-async function onAutoComplete(input) {
-  const list = input.parentElement.querySelector('.autocomplete-list');
-  if (!list) return;
-  const val = input.value.trim();
+function ouvrirFavoris(input) {
+  if (input.readOnly) return;
   fermerSuggestions();
-  if (val.length < 3) return;
   champSuggestions = input;
+  afficherSuggestions(input, getFavPlaces());
+}
+
+function onAutoComplete(input) {
+  fermerSuggestions();
+  champSuggestions = input;
+  const valeur = input.value.trim();
+  const recherche = normaliserAdresse(valeur);
+  const favoris = getFavPlaces().filter(label => normaliserAdresse(label).includes(recherche));
+  afficherSuggestions(input, favoris);
+  if (valeur.length < 3 || favoris.length >= 6) return;
   const minuterie = minuterieSuggestions = setTimeout(async () => {
-    // Photon (komoot) au lieu d'ORS pour la saisie live : moteur pensé pour
-    // l'autocomplétion, qui pondère fortement la notoriété (population,
-    // hiérarchie administrative) et remonte donc les villes connues avant
-    // les hameaux obscurs - contrairement à ORS/Pelias qui matchait parfois
-    // par simple proximité textuelle (ex. "anger" -> un hameau "Colère").
-    // Pas de « , France » forcé : on récupère large puis on remonte les
-    // résultats français en tête, sans exclure l'étranger (Berlin reste
-    // proposé en Allemagne, par exemple).
-    const texteGeo = val;
     try {
-      const results = await searchPlaces(texteGeo, 10);
-      if (minuterie !== minuterieSuggestions || input.value.trim() !== val || !input.isConnected) return;
-      if (!results.length) { list.style.display = 'none'; return; }
-      list.innerHTML = '';
-      const vus = new Set();
-      results.forEach(f => {
-        if (list.children.length >= 6) return; // limite l'affichage
-        if (!f.label) return;
-        // Le géocodeur renvoie parfois plusieurs résultats au même libellé : on dédoublonne.
-        const cle = f.label.trim().toLowerCase();
-        if (vus.has(cle)) return;
-        vus.add(cle);
-        const div = document.createElement('div');
-        div.className = 'autocomplete-item';
-        div.textContent = f.displayLabel || f.label;
-        div.addEventListener('mousedown', e => {
-          e.preventDefault();
-          input.value = f.label;
-          fermerSuggestions();
-          resetResultat();
-          syncStarForInput(input);
-        });
-        list.appendChild(div);
-      });
-      if (!list.children.length) { list.style.display = 'none'; return; }
-      list.style.display = 'block';
-    } catch(e) { if (minuterie === minuterieSuggestions) fermerSuggestions(); }
+      const lieux = await searchPlaces(valeur, 10);
+      if (minuterie !== minuterieSuggestions || input.value.trim() !== valeur || !input.isConnected) return;
+      afficherSuggestions(input, favoris, lieux);
+    } catch { /* Les favoris locaux restent disponibles hors ligne. */ }
   }, 300);
 }
 
@@ -3404,11 +3383,15 @@ document.addEventListener('focusout', e => {
   if (e.target === champSuggestions) fermerSuggestions();
 });
 document.addEventListener('click', e => {
-  if (e.target.matches?.('input.point-input') && !champSuggestions) showFavoritesIfEmpty(e.target);
+  if (e.target.matches?.('input.point-input')) ouvrirFavoris(e.target);
 });
 document.addEventListener('wheel', fermerSuggestions, { capture: true, passive: true });
 document.addEventListener('touchmove', fermerSuggestions, { capture: true, passive: true });
-document.addEventListener('scroll', fermerSuggestions, { capture: true, passive: true });
+// Le clavier mobile peut déplacer la page de lui-même juste après le focus.
+// Un geste de défilement est déjà détecté par touchmove ou wheel.
+document.addEventListener('keydown', e => {
+  if (['Escape', 'PageUp', 'PageDown'].includes(e.key)) fermerSuggestions();
+});
 
 const CARB_FIELD = {
   gazole:'gazole_prix', sp95:'sp95_prix', sp98:'sp98_prix',
@@ -5254,8 +5237,7 @@ function onStationAdresseInput(el) {
   stationGeoCoords = null;
   document.getElementById('stationPosStatus').textContent = '';
   invaliderRechercheStation();
-  if (el.value.trim().length === 0) showFavoritesIfEmpty(el);
-  else onAutoComplete(el);
+  onAutoComplete(el);
   syncStarForInput(el);
 }
 
@@ -5541,7 +5523,7 @@ function makePointRow(value) {
   const star = row.querySelector('.fav-star');
   star.addEventListener('click', () => toggleFavPlace(input.value, star));
   row.querySelector('.geoloc-btn').addEventListener('click', e => utiliserPositionDepart(e.currentTarget, input));
-  input.addEventListener('focus', () => showFavoritesIfEmpty(input));
+  input.addEventListener('focus', () => ouvrirFavoris(input));
   syncStarForInput(input);
   return row;
 }
@@ -5658,11 +5640,7 @@ function effacerAdresse(bouton) {
 function onPointInput(el) {
   resetResultat();
   if (el) {
-    // Champ vidé (efface tout le texte) : montre directement les favoris,
-    // sans attendre que l'utilisateur sorte du champ et reclique dedans.
-    // (onAutoComplete masquerait sinon la liste pour un texte trop court.)
-    if (el.value.trim().length === 0) showFavoritesIfEmpty(el);
-    else onAutoComplete(el);
+    onAutoComplete(el);
     syncStarForInput(el);
   }
 }
