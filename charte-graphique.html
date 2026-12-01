@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Futéroute — Charte graphique</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="favicon-rat.svg">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -116,6 +115,20 @@
   .do b, .dont b { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
   .do ul, .dont ul { padding-left: 16px; }
   .do li, .dont li { margin: 3px 0; }
+  .doc-header img { width: min(260px, 85%); height: auto; border-radius: 0; box-shadow: none; }
+  .doc-header h1 { display: block; font: 700 24px/1.3 "Segoe UI",Arial,sans-serif; color: #1a2433; background: none; -webkit-text-fill-color: currentColor; }
+  .logo-cell:first-child img { width: 100%; max-width: 180px; }
+  .logo-cell .cap { color: #455060; }
+  .x-btn { background: #1769c2; border-radius: 8px; box-shadow: none; }
+  .x-note { background: #fbfefc; border: 1px solid #cadfd1; border-top: 3px solid #398054; border-radius: 12px; }
+@media (max-width: 560px) {
+    body { padding-inline: 12px; }
+    .bloc { padding: 16px; }
+    table { table-layout: fixed; }
+    th, td, td code { overflow-wrap: anywhere; white-space: normal; }
+    .type-row { flex-wrap: wrap; gap: 4px; }
+    .demo-zone > * { min-width: 0; max-width: 100%; }
+  }
 </style>
 <link rel="stylesheet" href="/navigation.css?v=menu-2">
 <script defer src="/navigation.js?v=menu-2"></script>
@@ -138,10 +151,9 @@
 <div class="doc">
 
   <div class="doc-header">
-    <img src="logo trajet rat.png" alt="Logo Futéroute">
-    <h1><span class="rat">Futé</span>route</h1>
-    <div class="sub">Charte graphique</div>
-    <div class="version">Version 1.0 — juillet 2026 · document de référence pour toute évolution de l'interface</div>
+    <img src="futeroute-logo-bandeau.svg" alt="Futéroute">
+    <h1>Charte graphique</h1>
+    <div class="version">Version 2.0 · 1ᵉʳ décembre 2026 · <a href="charte-graphique.pdf">Télécharger la fiche A4 (PDF)</a></div>
   </div>
 
   <!-- 1. IDENTITÉ -->
@@ -153,25 +165,21 @@
       <tr><td><strong>Malin</strong></td><td>l'appli fait les calculs compliqués et donne des réponses simples. Le rat trouve toujours le bon plan.</td></tr>
       <tr><td><strong>Chaleureux</strong></td><td>couleurs vives mais douces, coins très arrondis, mascotte présente. Jamais froid ni « corporate ».</td></tr>
       <tr><td><strong>Direct</strong></td><td>l'information importante (prix, économies) est grosse et lisible immédiatement. Une carte = une idée.</td></tr>
-      <tr><td><strong>Mobile d'abord</strong></td><td>colonne unique max 520&nbsp;px, gros boutons tactiles, curseurs pleine largeur.</td></tr>
+      <tr><td><strong>Mobile d'abord</strong></td><td>formulaire en colonne sur mobile, gros boutons tactiles, curseurs pleine largeur.</td></tr>
     </table>
   </div>
 
   <!-- 2. LOGOS -->
   <div class="bloc">
     <h2><span class="num">2</span> Logo &amp; mascotte</h2>
-    <p class="intro">La mascotte est une voiture-rat blanche aux roues et moustaches orange. Elle existe en deux versions, chacune avec son usage précis.</p>
     <div class="logo-grid">
-      <div class="logo-cell"><img src="logo trajet rat.png" alt=""><div class="cap"><strong>logo trajet rat.png</strong><br>Version cartouche (fond bleu dégradé). Icône de l'appli, favicon, partages.</div></div>
-      <div class="logo-cell dark"><img src="logo rat seul.png" alt=""><div class="cap"><strong>logo rat seul.png</strong><br>Voiture-rat détourée (fond transparent). Animations dans l'interface (chargement du calcul).</div></div>
-      <div class="logo-cell"><div style="font-family:'Sora',sans-serif;font-size:24px;font-weight:700;letter-spacing:-0.02em;background:linear-gradient(135deg,#0f1729,#29405e);-webkit-background-clip:text;background-clip:text;color:transparent;"><span style="color:#e2971a;-webkit-text-fill-color:#e2971a;font-weight:800;">Futé</span>route</div><div class="cap"><strong>Logotype texte</strong><br>Sora 700, « Futé » en orange 800, dégradé encre sur le reste, étiré verticalement (scaleY 1.12).</div></div>
+      <div class="logo-cell"><img src="futeroute-logo-bandeau.svg" alt="Bandeau du site"><div class="cap"><strong>Bandeau du site</strong><br>Logo horizontal sur blanc. Un clic ramène au calculateur.<br><a href="futeroute-logo-bandeau.svg">Fichier source</a></div></div>
+      <div class="logo-cell"><img src="favicon-rat.svg" alt="Onglet du navigateur"><div class="cap"><strong>Onglet du navigateur</strong><br>Rat seul sur fond transparent, contour bleu marine. Versions de secours en PNG et ICO.<br><a href="favicon-rat.svg">Fichier source</a></div></div>
+      <div class="logo-cell"><img src="icone-webapp.svg" alt="Écran d’accueil"><div class="cap"><strong>Écran d’accueil</strong><br>Rat blanc sur fond bleu uni #1565C0. Sur iPhone, utiliser apple-touch-icon.png (180 × 180 px).<br><a href="icone-webapp.svg">Fichier source</a></div></div>
+      <div class="logo-cell"><img src="logo rat seul.png" alt="Chargement"><div class="cap"><strong>Chargement</strong><br>Mascotte détourée du bouton de calcul.<br><a href="logo rat seul.png">Fichier source</a></div></div>
+      <div class="logo-cell"><img src="logo trajet rat.png" alt="Partage du site"><div class="cap"><strong>Partage du site</strong><br>Visuel des aperçus de liens sur les réseaux sociaux.<br><a href="logo trajet rat.png">Fichier source</a></div></div>
     </div>
-    <h3>Règles</h3>
-    <table>
-      <tr><td>« Futé » est <strong>toujours</strong> en orange <code>#e2971a</code>, y compris dans du texte courant si le nom est stylisé.</td></tr>
-      <tr><td>La version détourée ne s'utilise que posée sur l'interface (jamais comme icône d'appli).</td></tr>
-      <tr><td>Ne pas déformer, recolorer ni ajouter d'ombre portée forte à la mascotte.</td></tr>
-    </table>
+    <p class="intro">Conserver les proportions et les couleurs du fichier officiel. Dans le bandeau, le rat chevauche légèrement les deux mots et son contour reprend le bleu de « Route ».</p>
   </div>
 
   <!-- 3. COULEURS -->
@@ -179,19 +187,26 @@
     <h2><span class="num">3</span> Couleurs</h2>
     <p class="intro">Trois familles fonctionnelles : le <strong>bleu</strong> (action, navigation, valeurs), l'<strong>orange</strong> (marque, carburant, véhicule), le <strong>vert</strong> (stations, économies, validation). Chaque couleur a un rôle — on ne les mélange pas.</p>
 
+    <h3>Couleurs du logo</h3>
+    <div class="swatches">
+      <div class="swatch"><div class="color" style="background:#FCB00D"></div><div class="meta"><div class="name">Jaune du mot « Futé »</div><div class="hex">#FCB00D</div></div></div>
+      <div class="swatch"><div class="color" style="background:#02236E"></div><div class="meta"><div class="name">Mot « Route » et contour du rat</div><div class="hex">#02236E</div></div></div>
+      <div class="swatch"><div class="color" style="background:#3162AF"></div><div class="meta"><div class="name">Fenêtre du rat du bandeau</div><div class="hex">#3162AF</div></div></div>
+      <div class="swatch"><div class="color" style="background:#FFB703"></div><div class="meta"><div class="name">Roues et moustaches du rat</div><div class="hex">#FFB703</div></div></div>
+    </div>
     <h3>Bleus — action &amp; données</h3>
     <div class="swatches">
       <div class="swatch"><div class="color" style="background:#1976d2;"></div><div class="meta"><div class="name">Bleu primaire</div><div class="hex">#1976d2</div><div class="use">Liens, curseurs, interrupteurs, accents</div></div></div>
       <div class="swatch"><div class="color" style="background:#0d47a1;"></div><div class="meta"><div class="name">Bleu profond</div><div class="hex">#0d47a1</div><div class="use">Fin des dégradés, hover appuyés</div></div></div>
-      <div class="swatch"><div class="color" style="background:#1565c0;"></div><div class="meta"><div class="name">Bleu valeur</div><div class="hex">#1565c0</div><div class="use">Coût total, gros chiffres</div></div></div>
-      <div class="swatch"><div class="color" style="background:linear-gradient(135deg,#2196f3,#0d47a1);"></div><div class="meta"><div class="name">Dégradé bouton</div><div class="hex">#2196f3 → #0d47a1</div><div class="use">Bouton principal uniquement</div></div></div>
+      <div class="swatch"><div class="color" style="background:#1565c0;"></div><div class="meta"><div class="name">Bleu valeur</div><div class="hex">#1565c0</div><div class="use">Coût du trajet et fond uni de l’icône de la webapp</div></div></div>
+      <div class="swatch"><div class="color" style="background:#1769c2;"></div><div class="meta"><div class="name">Bleu du bouton</div><div class="hex">#1769c2</div><div class="use">Bouton principal uniquement</div></div></div>
       <div class="swatch"><div class="color" style="background:#e8f4ff;"></div><div class="meta"><div class="name">Bleu pâle</div><div class="hex">#e8f4ff</div><div class="use">Fond des liens-pilules et puces</div></div></div>
       <div class="swatch"><div class="color" style="background:#f4f8fd;border-bottom:1px solid #e2ecf7;"></div><div class="meta"><div class="name">Panneau bleu</div><div class="hex">#f4f8fd / #e2ecf7</div><div class="use">Bloc Départ/Destination (fond / bordure)</div></div></div>
     </div>
 
     <h3>Oranges — marque &amp; véhicule</h3>
     <div class="swatches">
-      <div class="swatch"><div class="color" style="background:#e2971a;"></div><div class="meta"><div class="name">Orange Futéroute</div><div class="hex">#e2971a</div><div class="use">« Futé » du logotype, sélection carburant, bordures du bloc véhicule</div></div></div>
+      <div class="swatch"><div class="color" style="background:#e2971a;"></div><div class="meta"><div class="name">Orange véhicule</div><div class="hex">#e2971a</div><div class="use">Accents des réglages du véhicule</div></div></div>
       <div class="swatch"><div class="color" style="background:#c9760a;"></div><div class="meta"><div class="name">Orange texte</div><div class="hex">#c9760a</div><div class="use">Texte sur fond clair (contraste suffisant)</div></div></div>
       <div class="swatch"><div class="color" style="background:#7a5a10;"></div><div class="meta"><div class="name">Brun carburant</div><div class="hex">#7a5a10</div><div class="use">Texte des puces carburant inactives</div></div></div>
       <div class="swatch"><div class="color" style="background:#fdf8ec;border-bottom:1px solid #f0e2c2;"></div><div class="meta"><div class="name">Panneau crème</div><div class="hex">#fdf8ec / #f0e2c2</div><div class="use">Bloc Carburant/Conso (fond / bordure)</div></div></div>
@@ -219,8 +234,8 @@
   <!-- 4. TYPOGRAPHIE -->
   <div class="bloc">
     <h2><span class="num">4</span> Typographie</h2>
-    <p class="intro">Deux familles seulement : <strong>Sora</strong> (Google Fonts, graisses 600-800) réservée au logotype, et <strong>Segoe UI</strong> (système, repli Arial) pour tout le reste.</p>
-    <div class="type-row"><div class="type-spec">Sora 700 · 34px · scaleY 1.12<br>dégradé encre + « Futé » orange</div><div style="font-family:'Sora',sans-serif;font-size:28px;font-weight:700;letter-spacing:-0.02em;background:linear-gradient(135deg,#0f1729,#29405e);-webkit-background-clip:text;background-clip:text;color:transparent;"><span style="color:#e2971a;-webkit-text-fill-color:#e2971a;font-weight:800;">Futé</span>route</div></div>
+    <p class="intro">Le lettrage du logo est dessiné dans le SVG. Pour les textes de l’interface, utiliser Segoe UI avec Arial et sans-serif en repli.</p>
+    <div class="type-row"><div class="type-spec">Adresse sur mobile · 16 px minimum</div><div style="font-size:16px">Je pars de…</div></div>
     <div class="type-row"><div class="type-spec">Segoe UI 700 · 10.5px · capitales<br>espacement 0.09em · #98a6b6</div><div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.09em;color:#98a6b6;">Paramètres du trajet</div></div>
     <div class="type-row"><div class="type-spec">Segoe UI 700 · 14px · #455060</div><div style="font-size:14px;font-weight:700;color:#455060;">Où faire le plein <span style="color:#90a4ae;font-weight:400;">(titres de sections)</span></div></div>
     <div class="type-row"><div class="type-spec">Segoe UI 600 · 15px · #455060</div><div style="font-size:15px;font-weight:600;color:#455060;">Carburant <span style="color:#90a4ae;font-weight:400;">(libellés de paramètres)</span></div></div>
@@ -233,7 +248,7 @@
   <!-- 5. COMPOSANTS -->
   <div class="bloc">
     <h2><span class="num">5</span> Composants</h2>
-    <p class="intro">Copies conformes des composants de l'appli. Chaque famille de couleur signale une famille d'action.</p>
+    <p class="intro">Exemples de composants de l’interface. Chaque famille de couleur signale une famille d'action.</p>
 
     <h3>Bouton principal (une seule occurrence par écran)</h3>
     <div class="demo-zone"><button class="x-btn">Calculer le coût du trajet</button></div>
@@ -262,7 +277,7 @@
     <div class="demo-zone">
       <div class="x-note">🐀 <strong>1.789 €/L</strong> à Carrefour, Melun (2.7 km)<div class="x-eco" style="margin-top:8px;">💰 Plein de ~42 L : <strong>−6,20 €</strong> vs prix moyen national</div></div>
     </div>
-    <div class="demo-note">Bordure verte 3 px + halo pulsé (animation <code>cheapest-glow</code> 2.4 s). C'est le seul élément animé en continu de l'interface avec la voiture-rat de chargement.</div>
+    <div class="demo-note">Le filet supérieur vert de 3 px identifie la station retenue.</div>
 
     <h3>Pastilles de coût (résultats)</h3>
     <div class="demo-zone"><span class="x-cost-chip"><span class="l">Carburant</span><span class="v">125,31 €</span></span><span class="x-cost-chip"><span class="l">Péages</span><span class="v">68,90 €</span></span><span class="x-cost-chip eco"><span class="l">Péages évités</span><span class="v">−48,50 €</span></span></div>
@@ -273,12 +288,12 @@
     <h2><span class="num">6</span> Formes, ombres &amp; espacements</h2>
     <table>
       <tr><th>Élément</th><th>Valeur</th><th>Note</th></tr>
-      <tr><td>Carte</td><td><code>border-radius: 16px</code> · <code>padding: 20px</code></td><td>Ombre <code>0 4px 16px rgba(15,23,41,0.07)</code></td></tr>
+      <tr><td>Carte</td><td><code>border-radius: 12px</code> · <code>padding: 16–26px</code></td><td>Ombre <code>0 3px 16px #1b38500d</code></td></tr>
       <tr><td>Panneaux internes</td><td><code>border-radius: 14px</code></td><td>Bordure 1 px teintée, pas d'ombre</td></tr>
-      <tr><td>Boutons / champs</td><td><code>border-radius: 10–14px</code></td><td>Champs : bordure <code>1.5px #d5e0ee</code></td></tr>
+      <tr><td>Boutons / champs</td><td><code>border-radius: 8px</code></td><td>Champs : bordure <code>1px #c9d8e8</code></td></tr>
       <tr><td>Pilules</td><td><code>border-radius: 999px</code></td><td>Puces, onglets, liens, interrupteur</td></tr>
-      <tr><td>Bouton principal</td><td>Ombre <code>0 6px 16px rgba(13,71,161,0.28)</code></td><td>Seul bouton avec ombre portée colorée</td></tr>
-      <tr><td>Largeur de page</td><td><code>max-width: 520px</code>, centré</td><td>Colonne unique, mobile d'abord</td></tr>
+      <tr><td>Bouton principal</td><td>Fond <code>#1769c2</code></td><td>Libellé blanc, rayon de 8 px</td></tr>
+      <tr><td>Largeur de page</td><td><code>max-width: 520px</code>, centré</td><td>Sur ordinateur dès 1040 px : formulaire de 640 px, puis résultats jusqu’à 1180 px</td></tr>
       <tr><td>Rythme vertical</td><td>Lignes de paramètres <code>padding: 15px 0</code></td><td>Séparateur <code>1.5px #cfd8e0</code> entre lignes</td></tr>
       <tr><td>Point de rupture</td><td><code>480px</code> (mobile) · <code>768px</code></td><td>Libellés au-dessus des champs en mobile</td></tr>
     </table>
@@ -322,7 +337,7 @@
       </ul></div>
       <div class="dont"><b>✗ À éviter</b><ul>
         <li>Introduire une nouvelle couleur ou police sans mise à jour de cette charte</li>
-        <li>Deux boutons dégradé bleu sur un même écran</li>
+        <li>Ajouter un dégradé ou un reflet au fond de l’icône de la webapp</li>
         <li>Emojis décoratifs ou en rafale</li>
         <li>Texte orange <code>#e2971a</code> sur fond blanc (contraste insuffisant — utiliser <code>#c9760a</code>)</li>
         <li>Coins carrés ou ombres dures : tout est doux et arrondi</li>
@@ -330,7 +345,7 @@
     </div>
   </div>
 
-  <div style="text-align:center;font-size:11px;color:#90a4ae;margin-top:24px;">Futéroute — charte graphique v1.0 · s'applique à <code>index.html</code> et à tout nouvel écran</div>
+  <div style="text-align:center;font-size:11px;color:#90a4ae;margin-top:24px;">Futéroute — charte graphique v2.0 · s'applique à <code>index.html</code> et à tout nouvel écran</div>
 </div>
 </body>
 </html>

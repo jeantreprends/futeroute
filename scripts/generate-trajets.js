@@ -354,7 +354,7 @@ ${t.arriveeGps ? `<p>Le point d’arrivée retenu pour ${t.arrivee} est <a href=
     ${faq}
   </div>
 ${relatedHtml}
-  <footer><a href="${SITE_URL}/">← Retour à Futéroute</a></footer>
+  <footer><a href="/accueil.html">À propos</a> · <a href="/#sourcesCard">Sources et méthodes</a></footer>
 </div>
 </body>
 </html>
@@ -415,6 +415,7 @@ ${sansDetour.length ? `<h3>Moins cher sans détour</h3><ul>${sansDetour.map(t =>
     <p>Les durées proviennent de ${SOURCE_ROUTE}. Le SP95-E10 reprend les ${SOURCE_CARBURANT}. Pour les péages, le calculateur interroge ${SOURCE_VINCI}, puis ${SOURCE_MICHELIN} si nécessaire.</p>
     <p><a href="./">Consulter toutes les fiches trajet</a></p>
   </section>
+  <footer><a href="/accueil.html">À propos</a> · <a href="/#sourcesCard">Sources et méthodes</a></footer>
 </main>
 </body>
 </html>
@@ -447,7 +448,7 @@ ${renderHeader(true)}
   <h1>Coût des trajets en voiture</h1>
   ${renderAnnuaire(reussis, `${SITE_URL}/trajets/`)}
   <p class="lien-comparatif"><a href="${SITE_URL}/trajets/${PAGE_COMPARATIF}">Quels trajets sans péages économisent le plus par heure de détour ?</a></p>
-  <footer><a href="${SITE_URL}/">← Retour à Futéroute</a></footer>
+  <footer><a href="/accueil.html">À propos</a> · <a href="/#sourcesCard">Sources et méthodes</a></footer>
 </div>
 </body>
 </html>

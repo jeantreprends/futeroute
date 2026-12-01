@@ -2284,9 +2284,7 @@
   <!-- Transparence : d'où viennent les chiffres, et leurs limites. -->
   <div class="page-footer">
     <a href="accueil.html">À propos</a>
-    · <a href="trajets/">Coût des trajets les plus recherchés</a>
-    · <a href="trajets/comparatif-sans-peages.html">Où le détour sans péages rapporte le plus</a>
-    · <button type="button" onclick="toggleSources()">Sources &amp; méthode</button>
+    · <button type="button" aria-controls="sourcesCard" aria-expanded="false" onclick="toggleSources()">Sources et méthodes</button>
     <div class="card sources-card" id="sourcesCard">
       <h3>D'où viennent les chiffres</h3>
       <p><strong>Itinéraires, distances et durées</strong> : OpenRouteService (données OpenStreetMap). Les durées sont théoriques, <strong>hors trafic</strong>.</p>
@@ -2629,9 +2627,11 @@ function majCompteUI() {
   if (sbUser) document.getElementById('accountUserEmail').textContent = sbUser.email || '';
 }
 
-function toggleSources() {
+function toggleSources(ouvrir) {
   const card = document.getElementById('sourcesCard');
-  card.style.display = card.style.display === 'block' ? 'none' : 'block';
+  const visible = ouvrir ?? (card.style.display !== 'block');
+  card.style.display = visible ? 'block' : 'none';
+  document.querySelector('[aria-controls="sourcesCard"]').setAttribute('aria-expanded', String(visible));
 }
 
 function toggleAccountCard() {
@@ -3692,6 +3692,10 @@ function setMainMode(mode, updateHash) {
 function applyMainModeFromHash() {
   const mode = location.hash === '#station' ? 'station' : 'cout';
   setMainMode(mode, false);
+  if (location.hash === '#sourcesCard') {
+    toggleSources(true);
+    document.getElementById('sourcesCard').scrollIntoView();
+  }
 }
 applyMainModeFromHash();
 window.addEventListener('hashchange', applyMainModeFromHash);
