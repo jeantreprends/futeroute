@@ -2310,7 +2310,8 @@ const DEBUG_FORCE_VINCI = DEBUG_FORCE_PEAGE === 'vinci';
 const DEBUG_FORCE_VIAMICHELIN = DEBUG_FORCE_PEAGE === 'viamichelin';
 
 // Autocomplétion
-const autoTimers = new WeakMap();
+let champSuggestions = null;
+let minuterieSuggestions;
 
 // Codes pays ISO 3166-1 alpha-2 pour filtrer les résultats Photon (le reste
 // de l'Europe, la France étant déjà couverte par la BAN dans searchPlaces).
@@ -3309,14 +3310,24 @@ function toggleFavPlace(text, star) {
   updateStarUI(star, added);
   if (added) showFavHint(star);
 }
+function fermerSuggestions() {
+  clearTimeout(minuterieSuggestions);
+  minuterieSuggestions = undefined;
+  if (champSuggestions) {
+    champSuggestions.parentElement?.querySelector('.autocomplete-list')?.style.setProperty('display', 'none');
+    champSuggestions = null;
+  }
+}
 // Propose les favoris dans la liste de suggestions quand le champ est vide et
 // prend le focus (avant même d'avoir tapé un caractère).
 function showFavoritesIfEmpty(input) {
-  if (input.value.trim().length > 0) return;
+  if (input.readOnly || input.value.trim().length > 0) return;
   const list = input.parentElement.querySelector('.autocomplete-list');
   if (!list) return;
+  fermerSuggestions();
   const favs = getFavPlaces();
   if (!favs.length) return;
+  champSuggestions = input;
   list.innerHTML = '';
   favs.slice(0, 6).forEach(label => {
     const div = document.createElement('div');
@@ -3325,7 +3336,7 @@ function showFavoritesIfEmpty(input) {
     div.addEventListener('mousedown', e => {
       e.preventDefault();
       input.value = label;
-      list.style.display = 'none';
+      fermerSuggestions();
       resetResultat();
       syncStarForInput(input);
     });
@@ -3339,9 +3350,10 @@ async function onAutoComplete(input) {
   const list = input.parentElement.querySelector('.autocomplete-list');
   if (!list) return;
   const val = input.value.trim();
-  clearTimeout(autoTimers.get(input));
-  if (val.length < 3) { list.style.display = 'none'; return; }
-  autoTimers.set(input, setTimeout(async () => {
+  fermerSuggestions();
+  if (val.length < 3) return;
+  champSuggestions = input;
+  const minuterie = minuterieSuggestions = setTimeout(async () => {
     // Photon (komoot) au lieu d'ORS pour la saisie live : moteur pensé pour
     // l'autocomplétion, qui pondère fortement la notoriété (population,
     // hiérarchie administrative) et remonte donc les villes connues avant
@@ -3353,7 +3365,7 @@ async function onAutoComplete(input) {
     const texteGeo = val;
     try {
       const results = await searchPlaces(texteGeo, 10);
-      if (input.value.trim() !== val || !input.isConnected) return;
+      if (minuterie !== minuterieSuggestions || input.value.trim() !== val || !input.isConnected) return;
       if (!results.length) { list.style.display = 'none'; return; }
       list.innerHTML = '';
       const vus = new Set();
@@ -3370,7 +3382,7 @@ async function onAutoComplete(input) {
         div.addEventListener('mousedown', e => {
           e.preventDefault();
           input.value = f.label;
-          list.style.display = 'none';
+          fermerSuggestions();
           resetResultat();
           syncStarForInput(input);
         });
@@ -3378,16 +3390,25 @@ async function onAutoComplete(input) {
       });
       if (!list.children.length) { list.style.display = 'none'; return; }
       list.style.display = 'block';
-    } catch(e) { list.style.display = 'none'; }
-  }, 300));
+    } catch(e) { if (minuterie === minuterieSuggestions) fermerSuggestions(); }
+  }, 300);
 }
 
-// Ferme les listes de suggestions au clic en dehors.
-document.addEventListener('click', e => {
-  document.querySelectorAll('.autocomplete-list').forEach(list => {
-    if (!list.parentElement.contains(e.target)) list.style.display = 'none';
-  });
+// Capturer le contact avant que les autres commandes ne traitent le clic.
+document.addEventListener('pointerdown', e => {
+  if (!champSuggestions || e.target === champSuggestions) return;
+  const liste = champSuggestions.parentElement?.querySelector('.autocomplete-list');
+  if (!liste?.contains(e.target)) fermerSuggestions();
+}, true);
+document.addEventListener('focusout', e => {
+  if (e.target === champSuggestions) fermerSuggestions();
 });
+document.addEventListener('click', e => {
+  if (e.target.matches?.('input.point-input') && !champSuggestions) showFavoritesIfEmpty(e.target);
+});
+document.addEventListener('wheel', fermerSuggestions, { capture: true, passive: true });
+document.addEventListener('touchmove', fermerSuggestions, { capture: true, passive: true });
+document.addEventListener('scroll', fermerSuggestions, { capture: true, passive: true });
 
 const CARB_FIELD = {
   gazole:'gazole_prix', sp95:'sp95_prix', sp98:'sp98_prix',
