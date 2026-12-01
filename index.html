@@ -4807,7 +4807,7 @@ let lastStationSurTrajet = null; // { polyline, type, depart, arrivee, distKm, c
 // fenetreKm (optionnel) : [minKm, maxKm] le long du trajet - ne considère que
 // les stations proches de ce segment (recommandation d'arrêt selon le réservoir).
 let lastStationsMinTrajet = []; // toutes les stations au prix minimum du dernier segment recherché
-async function fetchStationSurTrajet(polyline5, type, fenetreKm) {
+async function fetchStationSurTrajet(polyline5, type, fenetreKm, admissible) {
   lastStationsMinTrajet = [];
   const field = (type === 'sp95') ? 'e10_prix' : CARB_FIELD[type];
   if (!field || typeof polyline5 !== 'string') return null;
@@ -4875,8 +4875,10 @@ async function fetchStationSurTrajet(polyline5, type, fenetreKm) {
       // pas la peine de mesurer leur distance à la route.
       if (best && Math.round(prix * 1000) > Math.round(best.prix * 1000)) continue;
       const cosLat = Math.cos(sLat * Math.PI / 180);
+      // En mode autonomie, localiser d’abord la station sur tout le tracé :
+      // une pompe au-delà de la fenêtre ne doit pas être ramenée à sa borne.
       let d2min = Infinity, idxMin = iStart;
-      for (let i = iStart; i <= iEnd; i++) {
+      for (let i = admissible ? 0 : iStart; i <= (admissible ? echKm.length - 1 : iEnd); i++) {
         const [la, ln] = echantillons[i];
         const dLat = (sLat - la) * kmParDegLat;
         const dLng = (sLon - ln) * 111.32 * cosLat;
@@ -4886,6 +4888,7 @@ async function fetchStationSurTrajet(polyline5, type, fenetreKm) {
       const distRoute = Math.sqrt(d2min);
       if (distRoute > RAYON_TRAJET_KM) continue;
       const candidate = { prix, nom: f.nom || '', ville: f.ville || '', lat: sLat, lon: sLon, distRoute, kmSurTrajet: echKm[idxMin], maj };
+      if (admissible && (idxMin < iStart || idxMin > iEnd || !admissible(candidate))) continue;
       const prixMilli = Math.round(prix * 1000);
       const bestMilli = best ? Math.round(best.prix * 1000) : Infinity;
       if (!best || prixMilli < bestMilli) {
@@ -4953,38 +4956,49 @@ const LITRES_PLEIN_MAX_DEFAUT = 50;
 // restants, on y cherche la station la moins chère, puis on suppose un plein
 // complet à cet arrêt avant de continuer. Sans limite de nombre - un trajet
 // très long peut demander plusieurs arrêts.
+// Distance minimale estimée : le détour réel par la route peut être plus long.
+function kmJusquaStation(station, depuisKm) {
+  return station.kmSurTrajet - depuisKm + Math.max(0, station.distRoute || 0);
+}
+
 async function planArretsSurTrajet(polyline, type, distKm, conso, reservoir) {
   const arrets = [];
-  const kmParPct = reservoir.capacite / conso; // km parcourus par % de jauge
+  const kmParPct = reservoir.capacite / conso;
   let currentKm = 0, currentNiveau = reservoir.niveau;
-  for (let i = 0; i < 40; i++) { // garde-fou : jamais un nombre d'arrêts déraisonnable
+
+  for (let i = 0; i < 40; i++) {
     const remaining = distKm - currentKm;
-    if (remaining <= 0) break;
+    const autonomie = currentNiveau * kmParPct;
     const d20 = (currentNiveau - 20) * kmParPct;
     const d10 = (currentNiveau - 10) * kmParPct;
-    if (d20 >= remaining) break; // le reste du trajet est faisable sans arrêt de plus
+    if (remaining <= 0 || d20 >= remaining) return { arrets, complet: true };
 
     const urgent = d10 <= 0;
     const fenetre = urgent
-      ? [currentKm, Math.min(currentKm + 25, distKm)]
+      ? [currentKm, currentKm + Math.min(25, remaining, autonomie)]
       : [currentKm + Math.max(0, d20), currentKm + Math.min(d10, remaining)];
+    const admissible = st => (arrets.length ? st.kmSurTrajet > currentKm : st.kmSurTrajet >= currentKm)
+      && kmJusquaStation(st, currentKm) < autonomie;
 
-    let st = await fetchStationSurTrajet(polyline, type, fenetre);
+    let st = await fetchStationSurTrajet(polyline, type, fenetre, admissible);
     let horsZone = false;
     if (!st && fenetre[0] > currentKm) {
-      // Rien dans la fenêtre idéale : on élargit plus tôt sur ce segment
-      // (jauge encore au-dessus de 20 %), jamais plus tard (risque de panne).
-      st = await fetchStationSurTrajet(polyline, type, [currentKm, fenetre[0]]);
+      // Rien dans la fenêtre idéale : chercher plus tôt, sans entamer davantage la réserve.
+      st = await fetchStationSurTrajet(polyline, type, [currentKm, fenetre[0]], admissible);
       horsZone = !!st;
     }
-    if (!st) break; // aucune station trouvée sur ce segment : on s'arrête là (résultat partiel)
+    if (!st || !admissible(st)) return { arrets, complet: remaining < autonomie };
 
-    const pctArrivee = Math.max(0, Math.round(currentNiveau - (st.kmSurTrajet - currentKm) / kmParPct));
-    arrets.push({ station: st, pctArrivee, horsZone, urgent, litresPlein: reservoir.capacite * (1 - pctArrivee / 100) });
+    const niveauArrivee = currentNiveau - kmJusquaStation(st, currentKm) / kmParPct;
+    arrets.push({
+      station: st, pctArrivee: Math.round(niveauArrivee), horsZone, urgent,
+      litresPlein: reservoir.capacite * (1 - niveauArrivee / 100),
+    });
     currentKm = st.kmSurTrajet;
-    currentNiveau = 100; // on suppose un plein complet à chaque arrêt
+    // Après le plein, tenir compte du retour estimé sur l’itinéraire.
+    currentNiveau = 100 - Math.max(0, st.distRoute || 0) / kmParPct;
   }
-  return arrets;
+  return { arrets, complet: distKm - currentKm < currentNiveau * kmParPct };
 }
 
 // Affiche un ou plusieurs arrêts dans l'encadré : un sélecteur "Arrêt 1/2/3…"
@@ -5065,14 +5079,17 @@ function renderArrets(note, arrets, type, depart, arrivee) {
   renderContent(0);
 }
 
+let versionPleinSurTrajet = 0;
 async function rechercherStationSurTrajet() {
+  const version = ++versionPleinSurTrajet;
   const note = document.getElementById('cheapestNoteTrajet');
-  if (!lastStationSurTrajet) { note.style.display = 'none'; note.dataset.ready = ''; applyStationTabVisibility(); return; }
+  if (!lastStationSurTrajet) { note.style.display = 'none'; note.classList.remove('loading'); note.dataset.ready = ''; applyStationTabVisibility(); return; }
   const { polyline, type, depart, arrivee, distKm, conso, lieux } = lastStationSurTrajet;
   // Trajet à étapes : pas de station "sur le trajet" - seul l'onglet
   // "Près du départ" reste pertinent (voir setStationTab dans calculer()).
   if (Array.isArray(lieux) && lieux.length >= 3) {
     note.style.display = 'none';
+    note.classList.remove('loading');
     note.dataset.ready = '';
     applyStationTabVisibility();
     return;
@@ -5080,7 +5097,7 @@ async function rechercherStationSurTrajet() {
   const electrique = type === 'electrique';
   note.classList.add('loading');
   // Pas de prix comparable pour l'électrique : pas de recherche, juste un message.
-  let station = null, litresPlein = null, arrets = null;
+  let station = null, litresPlein = null, arrets = null, noteAutonomie = '', afficherExAequo = false;
   const reservoir = !electrique ? getReservoirInfo() : null;
   if (!electrique) {
     if (reservoir && distKm > 0 && conso > 0) {
@@ -5088,20 +5105,24 @@ async function rechercherStationSurTrajet() {
       // réservoir, chacun ciblant le segment où la jauge passera de ~20 % à
       // ~10 % restants.
       const plan = await planArretsSurTrajet(polyline, type, distKm, conso, reservoir);
-      if (plan.length > 0) {
-        arrets = plan;
-      } else {
-        // Trajet faisable sans arrêt : on montre quand même la moins chère
-        // sur tout le trajet, avec un plein plausible (top-up depuis le
-        // niveau au départ, jamais plus que la contenance du réservoir).
+      if (version !== versionPleinSurTrajet) return;
+      if (plan.arrets.length) arrets = plan.arrets;
+      if (!plan.complet) {
+        noteAutonomie = arrets
+          ? 'Plan incomplet : aucune station suivante trouvée dans votre autonomie estimée. Vérifiez le reste du trajet avant de partir.'
+          : 'Arrêt nécessaire : aucune station trouvée dans votre autonomie estimée. Faites le plein avant de partir.';
+      } else if (!arrets) {
         const kmParPct = reservoir.capacite / conso;
-        const arriveePct = Math.max(0, Math.round(reservoir.niveau - distKm / kmParPct));
-        station = await fetchStationSurTrajet(polyline, type, null);
+        const autonomie = reservoir.niveau * kmParPct;
+        const arriveePct = Math.round(reservoir.niveau - distKm / kmParPct);
+        noteAutonomie = `Pas d'arrêt indispensable d’après votre autonomie estimée (~${arriveePct} % à l’arrivée).`;
+        station = await fetchStationSurTrajet(polyline, type, null, st => kmJusquaStation(st, 0) < autonomie);
         if (station) {
-          litresPlein = reservoir.capacite * (1 - reservoir.niveau / 100);
+          afficherExAequo = true;
           arrets = [{
-            station, pctArrivee: null, urgent: false, horsZone: false, litresPlein,
-            customNote: `⛽ Pas d'arrêt indispensable : vous arriveriez avec ~${arriveePct} % de réservoir. Voici quand même la station la moins chère sur le trajet.`,
+            station, pctArrivee: null, urgent: false, horsZone: false,
+            litresPlein: reservoir.capacite * (1 - reservoir.niveau / 100),
+            customNote: 'Cette station reste une option si vous souhaitez faire le plein.',
           }];
         }
       }
@@ -5110,9 +5131,11 @@ async function rechercherStationSurTrajet() {
       // chère sur tout le trajet. Économie affichée pour un plein de
       // référence fixe (réservoir réel inconnu), pas les litres du trajet.
       station = await fetchStationSurTrajet(polyline, type, null);
-      if (station) litresPlein = LITRES_PLEIN_MAX_DEFAUT;
+      if (station) { litresPlein = LITRES_PLEIN_MAX_DEFAUT; afficherExAequo = true; }
     }
   }
+  if (version !== versionPleinSurTrajet) return;
+  const prixEgaux = afficherExAequo ? lastStationsMinTrajet.slice() : [];
   note.classList.remove('loading');
   note.textContent = '';
   note.dataset.ready = '1';
@@ -5130,12 +5153,24 @@ async function rechercherStationSurTrajet() {
   header.appendChild(title);
   note.appendChild(header);
 
+  if (noteAutonomie) {
+    const statut = document.createElement('div');
+    statut.className = 'cheapest-fuel-note';
+    statut.textContent = noteAutonomie;
+    note.appendChild(statut);
+  }
   if (electrique) {
     const empty = document.createElement('div');
     empty.className = 'cheapest-empty';
     empty.textContent = 'Non disponible pour l\'électrique (pas de prix comparable entre bornes).';
     note.appendChild(empty);
   } else if (arrets && arrets.length) {
+    if (reservoir) {
+      const prudence = document.createElement('div');
+      prudence.className = 'src-note';
+      prudence.textContent = 'Autonomie et détour estimés : vérifiez l’accès à la station avant de partir.';
+      note.appendChild(prudence);
+    }
     renderArrets(note, arrets, type, depart, arrivee);
   } else if (station) {
     // Carte EN HAUT (itinéraire complet + station + détour), infos en dessous.
@@ -5155,13 +5190,14 @@ async function rechercherStationSurTrajet() {
     const destination = encodeURIComponent(arrivee);
     const mapsUrl = `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${origin}&destination=${destination}&waypoints=${station.lat},${station.lon}`;
     note.appendChild(buildNavStationRow(station, mapsUrl));
-  } else {
+  } else if (!noteAutonomie) {
     const empty = document.createElement('div');
     empty.className = 'cheapest-empty';
     empty.textContent = 'Aucune station trouvée à moins de ~5 min de la route.';
     note.appendChild(empty);
   }
   applyStationTabVisibility();
+  return { version, prixEgaux };
 }
 
 // --- Station la moins chère près de chez moi, recherche indépendante d'un
@@ -7008,12 +7044,13 @@ function renderStationsPrixEgaux(note, stations, totalStations, type, depart, ar
 
 const rechercherStationSurTrajetBasePrixEgaux = rechercherStationSurTrajet;
 rechercherStationSurTrajet = async function() {
-  await rechercherStationSurTrajetBasePrixEgaux();
+  const resultat = await rechercherStationSurTrajetBasePrixEgaux();
+  if (!resultat || resultat.version !== versionPleinSurTrajet) return;
   const ctx = lastStationSurTrajet;
   if (!ctx || ctx.type === 'electrique') return;
   if (Array.isArray(ctx.lieux) && ctx.lieux.length >= 3) return;
 
-  const stationsExAequo = Array.isArray(lastStationsMinTrajet) ? lastStationsMinTrajet.slice() : [];
+  const stationsExAequo = resultat.prixEgaux;
   if (stationsExAequo.length < 2) return;
 
   // L'utilisateur n'a besoin que des options qui minimisent réellement le détour.
@@ -7038,7 +7075,7 @@ rechercherStationSurTrajet = async function() {
     if (d20 < ctx.distKm) return;
     const arriveePct = Math.max(0, Math.round(reservoir.niveau - ctx.distKm / kmParPct));
     litresPlein = reservoir.capacite * (1 - reservoir.niveau / 100);
-    customNote = `⛽ Pas d'arrêt indispensable : vous arriveriez avec ~${arriveePct} % de réservoir. Ces stations partagent toutes le prix minimum du trajet.`;
+    customNote = `⛽ Pas d'arrêt indispensable : vous arriveriez avec ~${arriveePct} % de réservoir. Ces stations partagent le prix minimum parmi celles retenues. Vérifiez le détour réel avant de partir.`;
   }
 
   const note = document.getElementById('cheapestNoteTrajet');
