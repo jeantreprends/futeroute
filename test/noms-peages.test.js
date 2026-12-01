@@ -5,7 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-const lib = read('noms-peages.js') + '\n';
+const lib = read('villes-peages.js') + '\n' + read('noms-peages.js') + '\n';
 const html = read('index.html');
 const { codeGareVinci, nomTarifVinci } = vm.runInNewContext(lib + '({codeGareVinci, nomTarifVinci})');
 const gare = (operatorId, tollId, code) => ({operatorId, tollId, code});
@@ -17,12 +17,13 @@ const tarifsBordeaux = [
 
 test('Paris–Lyon : les codes de la ligne tarifaire donnent les deux noms', () => {
   assert.equal(nomTarifVinci({entranceToll: fleury, exitToll: limas}, 0),
-    'Fleury-en-Bière → Villefranche-Limas');
+    'Fleury-en-Bière → Limas');
   assert.equal(nomTarifVinci({entranceToll: limas, exitToll: fleury}, 0),
-    'Villefranche-Limas → Fleury-en-Bière');
+    'Limas → Fleury-en-Bière');
 });
 
 test('péage à gare unique, doublon, nom manquant et gare inconnue', () => {
+  assert.equal(nomTarifVinci({exitToll: gare(9, 183, '09183')}, 0), 'THENNELIERES');
   assert.equal(nomTarifVinci({exitToll: fleury}, 0), 'Fleury-en-Bière');
   assert.equal(nomTarifVinci({entranceToll: fleury, exitToll: fleury}, 0), 'Fleury-en-Bière');
   assert.equal(nomTarifVinci({entranceToll: fleury, exitToll: gare(99, 122, '99122')}, 0),
@@ -58,12 +59,12 @@ test('rejoue les deux tarifs Paris–Bordeaux sans toucher aux montants, ni à l
     + '\ngetTollsVinci({polyline: "route", dureeSec: 18000})', ctx);
   assert.equal(result.cost, 60.9);
   assert.deepEqual(Array.from(result.details, x => [x.label, x.price]), [
-    ['La Folie (Paris) → Tours-Monnaie', 26],
-    ['Tours-Sorigny → Virsac', 34.9],
+    ['Paris → Monnaie', 26],
+    ['Villeperdue → Virsac', 34.9],
   ]);
 });
 
 test('ne relit pas une ancienne entrée de cache sans noms', () => {
   const key = vm.runInNewContext(func('tollCacheKey', false) + '\ntollCacheKey([1, 2], [3, 4])');
-  assert.equal(key, 'toll8:2.0000,1.0000>4.0000,3.0000');
+  assert.equal(key, 'toll9:2.0000,1.0000>4.0000,3.0000');
 });

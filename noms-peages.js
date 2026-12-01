@@ -373,8 +373,13 @@ function codeGareVinci(gare) {
 }
 
 function nomTarifVinci(tarif, index) {
-  const entree = NOMS_GARES_PEAGE[codeGareVinci(tarif.entranceToll)];
-  const sortie = NOMS_GARES_PEAGE[codeGareVinci(tarif.exitToll)];
+  const libelle = gare => {
+    const code = codeGareVinci(gare);
+    const ville = typeof VILLES_GARES_PEAGE === 'undefined' ? null : VILLES_GARES_PEAGE[code];
+    return ville || NOMS_GARES_PEAGE[code];
+  };
+  const entree = libelle(tarif.entranceToll);
+  const sortie = libelle(tarif.exitToll);
   if (entree && sortie) return entree === sortie ? entree : entree + ' → ' + sortie;
   if (entree) return tarif.exitToll == null ? entree : 'Depuis ' + entree;
   if (sortie) return tarif.entranceToll == null ? sortie : 'Vers ' + sortie;
