@@ -63,6 +63,7 @@ footer a, .breadcrumb a { font-weight: 600; }
 .badge { background: #e8f5e9; color: #276b32; }
 .badge.bleu { background: #eef5fc; color: var(--lien); }
 .badge, .num { padding: 3px 8px; border-radius: var(--rayon-commande); font-size: .78rem; font-weight: 650; }
+.steps + p { margin-top: 16px; }
 .steps, .feats, .adn-cols { display: grid; gap: 14px; }
 .step, .feat { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
 .num { flex-shrink: 0; color: var(--lien); background: #eef5fc; }
