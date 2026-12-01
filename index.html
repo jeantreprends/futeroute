@@ -11,8 +11,8 @@
        `touch-action: manipulation` (voir le style de body), qui laisse le
        pincement à deux doigts fonctionner. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Futéroute</title>
-  <meta name="description" content="Combien va vraiment coûter ce trajet ? Ça vaut le coup d'éviter les péages ? Quelle est la station la moins chère sur mon trajet ? Une seule réponse chiffrée, gratuit.">
+  <title>Calculateur de coût de trajet en voiture – carburant et péages | Futéroute</title>
+  <meta name="description" content="Estimez le coût de votre trajet selon votre consommation, comparez les parcours avec et sans péages et trouvez où faire le plein sur la route.">
   <link rel="canonical" href="https://futeroute.fr/">
   <!-- Aperçu de partage (og/Twitter) : logo Futéroute (URL absolue obligatoire). -->
   <meta property="og:title" content="Futéroute">
@@ -2287,6 +2287,7 @@
     · <button type="button" aria-controls="sourcesCard" aria-expanded="false" onclick="toggleSources()">Sources et méthodes</button>
     <div class="card sources-card" id="sourcesCard">
       <h3>D'où viennent les chiffres</h3>
+      <p><a href="/sources-et-methodes.html">Consulter les sources, les formules et un exemple de calcul</a></p>
       <p><strong>Itinéraires, distances et durées</strong> : OpenRouteService (données OpenStreetMap). Les durées sont théoriques, <strong>hors trafic</strong>.</p>
       <p><strong>Prix des carburants</strong> : flux officiel des prix en station (data.gouv.fr), tel que déclaré par les exploitants. Le prix moyen national est recalculé à chaque visite ; le prix d'une station donnée peut dater de quelques jours (la date du relevé est affichée).</p>
       <p><strong>Péages</strong> : tarifs officiels des concessionnaires pour une voiture (classe 1), via Vinci Autoroutes (et ViaMichelin en secours). Quand aucun tarif n'est trouvé, on l'indique plutôt que d'inventer un chiffre.</p>

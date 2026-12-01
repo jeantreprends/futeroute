@@ -408,11 +408,12 @@ ${sansDetour.length ? `<h3>Moins cher sans détour</h3><ul>${sansDetour.map(t =>
     <a class="cta" href="/">Comparer les deux itinéraires avec ma voiture</a>
   </section>
   <section class="card lecture">
-    <h2>Comment le classement est calculé</h2>
+    <h2 id="methode">Comment le classement est calculé</h2>
     <p>Pour chaque trajet, Futéroute soustrait le coût du parcours sans péages de celui du parcours rapide. Les deux totaux incluent le carburant consommé, avec la même hypothèse de 6,6 L/100 km de SP95-E10. Les péages sont ceux d’une voiture de classe 1.</p>
     <p>L’économie nette est divisée par les heures de route supplémentaires, avant l’arrondi des durées affichées. Le tableau présente jusqu’à dix trajets par ordre décroissant d’euros par heure. À taux égal, la plus grande économie passe en premier.</p>
     <p>Seuls les trajets recalculés avec deux coûts connus, une économie positive et un détour de durée positive entrent dans le classement horaire. Chaque fiche détaille les deux itinéraires et leurs sources.</p>
     <p>Les durées proviennent de ${SOURCE_ROUTE}. Le SP95-E10 reprend les ${SOURCE_CARBURANT}. Pour les péages, le calculateur interroge ${SOURCE_VINCI}, puis ${SOURCE_MICHELIN} si nécessaire.</p>
+    <p><a href="/sources-et-methodes.html#detour">Voir un exemple de calcul de l’économie par heure de détour</a></p>
     <p><a href="./">Consulter toutes les fiches trajet</a></p>
   </section>
   <footer><a href="/accueil.html">À propos</a> · <a href="/#sourcesCard">Sources et méthodes</a></footer>
@@ -537,7 +538,7 @@ function publierPages(reussis, publiables, racine = ROOT, dateMaj = dateReleve()
   fs.writeFileSync(path.join(outDir, PAGE_COMPARATIF), renderComparatif(reussis, dateMaj));
 
   const urls = publiables.map(t => `${SITE_URL}/trajets/${t.slug}.html`);
-  urls.push(`${SITE_URL}/trajets/`, `${SITE_URL}/trajets/${PAGE_COMPARATIF}`);
+  urls.push(`${SITE_URL}/accueil.html`, `${SITE_URL}/sources-et-methodes.html`, `${SITE_URL}/trajets/`, `${SITE_URL}/trajets/${PAGE_COMPARATIF}`);
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
