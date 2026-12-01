@@ -1749,6 +1749,10 @@
       border: 0; border-radius: 0; padding: 0; background: transparent;
     }
     #paramsCard .point-input, #stationAdresse { border: 1px solid #c9d8e8; border-radius: var(--rayon-commande); background: #f6f9fe; }
+    /* Safari mobile zoome au focus si le champ utilise moins de 16 px. */
+    @media (max-width: 768px), (pointer: coarse) {
+      input[type="text"].point-input { font-size: max(16px, 1rem); }
+    }
     #paramsCard .point-input:focus, #stationAdresse:focus { border-color: #1976d2; background: white; }
     #paramsCard > .section-carburant { border-top: 1px solid #dae3ed; padding-top: 16px; margin: 16px 0 0; }
     .c-pills {
