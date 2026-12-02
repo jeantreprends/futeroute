@@ -1860,6 +1860,15 @@
       #sectionResultats .route-detail-row { flex-wrap: wrap; align-items: center; }
       #sectionResultats .route-detail-row .route-nav-inline { margin-left: auto; }
     }
+    @font-face { font-family: FicheBarlow; src: url('./polices/BarlowCondensed-ExtraBold.woff') format('woff'); font-weight: 800; font-display: swap; }
+    #partagerFiche { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px;
+      padding: 8px 12px; min-height: 40px; border: 1px solid #c1d5e9; border-radius: 8px;
+      background: #f3f8fd; color: #195eaa; line-height: 1.3; font-family: inherit;
+      font-size: 14px; font-weight: 600; cursor: pointer; }
+    #partagerFiche:hover { background: #e8f2fc; }
+    #partagerFiche:disabled { opacity: .65; cursor: progress; }
+    #etatPartage { display: block; color: #52677a; font-size: 13px; }
+    #etatPartage:not(:empty) { margin-top: 5px; }
     .trip-questions { margin: 16px 0 2px; }
     .trip-questions > details { margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; }
     .trip-questions summary {
@@ -2203,6 +2212,11 @@
           </div>
         </form>
       </details>
+      <button type="button" id="partagerFiche" disabled>
+        <svg width="17" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M7 9H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-2"/></svg>
+        Partager la fiche de résultats
+      </button>
+      <span id="etatPartage" role="status"></span>
     </div>
     <div class="maps-wrap" style="display:flex;justify-content:center;">
       <a class="maps-link" id="vinciLink" href="#" target="_blank"
@@ -2298,6 +2312,7 @@
   </div>
 
 </div>
+<script src="./fiche-partage.js"></script>
 <script src="./polyline.js"></script>
 <script src="./peages-a69.js?v=1"></script>
 <script src="./villes-peages.js?v=1"></script>
@@ -6606,6 +6621,7 @@ function applySelectedRoute() {
     vinciUrl: o.vinciUrl || null, unit: o.unit, peageIncomplet: o.peageIncomplet,
   };
   renderResultMode();
+  preparerFichePartage(o);
 
   if (lastStationSurTrajet) {
     lastStationSurTrajet.polyline = o.polyline;
@@ -6843,7 +6859,7 @@ async function calculer() {
     const mkOption = (route) => {
       const distA = route.distanceKm;
       const litresA = (distA * conso) / 100;
-      return { polyline: route.polyline, distA, dureeSec: route.dureeSec, litresA, coutA: litresA * prixPourCalcul, coutPeage: null, peageDetails: null, unit };
+      return { depart, arrivee, polyline: route.polyline, distA, dureeSec: route.dureeSec, litresA, coutA: litresA * prixPourCalcul, coutPeage: null, peageDetails: null, unit };
     };
 
     // Si le trajet le plus rapide et le trajet "zéro péage" sont en fait le
