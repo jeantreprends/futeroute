@@ -369,17 +369,21 @@
     .prix-perso-panel { display: none; margin-top: 10px; }
     .prix-perso-panel.open { display: block; }
 
-    /* Prix moyen actuel : une ligne, alignée avec le champ Carburant */
+    /* Prix moyen actuel, aligné avec la grille des carburants. */
     .prix-actuel {
       margin-top: 6px;
       padding-left: 2px;
       font-size: 12px;
       color: #607080;
-      white-space: nowrap;
     }
     .prix-actuel #prixAffiche {
       font-weight: 700;
       color: #2e7d32;
+    }
+    .prix-actuel .note-recharge {
+      display: inline-block;
+      font-weight: 500;
+      color: #52677a;
     }
     /* La ligne de prix est sortie du flux (position absolue) : ainsi l'icône, le
        mot « Carburant » et la liste déroulante restent centrés ensemble. */
@@ -422,7 +426,6 @@
     }
     .lieu-controls { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
     .station-reset { display: block; margin: 10px auto 0; }
-    #stationPosStatus { white-space: normal; }
     #cheapestNoteStation { margin: 0; }
     @media (min-width: 1040px) {
       .station-fields .param-row { display: block; }
@@ -431,7 +434,7 @@
       .station-result #modeStation { display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 32px; align-items: start; }
     }
     .carburant-row { padding: 15px 0; }
-    .carburant-row .param-input { position: relative; }
+    .carburant-row .param-input { position: relative; min-width: 0; }
     /* Le prix moyen reste dans le flux, juste sous les boutons carburant.
        L'ancien positionnement absolu le repoussait sous la nouvelle case
        « Je connais le prix de mon carburant ». */
@@ -4013,7 +4016,12 @@ async function chargerPrix() {
     // Pas de donnée temps réel disponible : estimation fixe, basée sur la
     // recharge publique rapide (voir PRIX_ELECTRIQUE_ESTIME).
     prixActuel = PRIX_ELECTRIQUE_ESTIME;
-    document.getElementById('prixAffiche').textContent = prixActuel.toFixed(2) + ' €/kWh (estimation recharge publique)';
+    const el = document.getElementById('prixAffiche');
+    el.textContent = prixActuel.toFixed(2) + '\u00a0€/kWh ';
+    const note = document.createElement('span');
+    note.className = 'note-recharge';
+    note.textContent = '(estimation recharge publique)';
+    el.appendChild(note);
     return;
   }
   try {
@@ -4024,6 +4032,7 @@ async function chargerPrix() {
     } else {
       prix = await fetchPrix(CARB_FIELD[type]);
     }
+    if (type !== document.getElementById('carburant').value) return;
     if (prix !== null) {
       prixActuel = prix;
       const el = document.getElementById('prixAffiche');
@@ -4038,6 +4047,7 @@ async function chargerPrix() {
       document.getElementById('prixAffiche').textContent = 'Indisponible';
     }
   } catch(e) {
+    if (type !== document.getElementById('carburant').value) return;
     document.getElementById('prixAffiche').textContent = 'Erreur réseau';
   }
 }
