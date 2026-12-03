@@ -13,7 +13,8 @@
 }
 #paramsCard > .section:first-child > .card-title,
 #sectionResultats > .card-title,
-#stationModeTitle {
+#stationModeTitle,
+.presentation .hero-txt h1 {
   box-sizing: border-box;
   min-height: 84px;
   display: flex;

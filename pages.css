@@ -59,8 +59,9 @@ footer a, .breadcrumb a { font-weight: 600; }
 .presentation .entete.navigation-site { background: transparent; border: 0; border-radius: 0; padding-inline: 0; }
 .presentation :is(.hero, .section, .adn, .final) { margin-top: clamp(32px, 5vw, 54px); }
 .presentation .hero-txt h1 {
-  margin-bottom: 18px; color: var(--panneau-marine);
-  font: 800 clamp(29px, 3.6vw, 40px)/1.05 Panneaux, 'Arial Narrow', sans-serif;
+  margin: 0 0 16px;
+  border-radius: 6px;
+  padding-left: 16px;
 }
 .presentation .cta {
   display: inline-block; padding: 8px 0; background: transparent; color: var(--lien);
