@@ -1,0 +1,120 @@
+@font-face {
+  font-family: Panneaux;
+  src: url('./polices/BarlowCondensed-ExtraBold.woff') format('woff');
+  font-weight: 800;
+  font-display: swap;
+}
+:root {
+  --panneau-marine: #092762;
+  --panneau-jaune: #ffb703;
+  --panneau-bleu: #1967b9;
+  --panneau-marge: clamp(16px, 3vw, 26px);
+  --fond-panneaux: var(--panneau-marine) url('./panneaux-seuls.svg') right var(--panneau-marge) center / auto 62px no-repeat;
+}
+#paramsCard > .section:first-child > .card-title,
+#sectionResultats > .card-title,
+#stationModeTitle,
+.presentation .hero-txt h1 {
+  box-sizing: border-box;
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  margin: calc(-1 * var(--panneau-marge)) calc(-1 * var(--panneau-marge)) 18px;
+  padding: 14px clamp(108px, 29%, 175px) 15px var(--panneau-marge);
+  border-radius: var(--rayon-carte, 12px) var(--rayon-carte, 12px) 0 0;
+  border-bottom: 5px solid var(--panneau-jaune);
+  background: var(--fond-panneaux);
+  color: white;
+  font: 800 clamp(32px, 4vw, 44px)/1.02 Panneaux, 'Arial Narrow', sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#paramsCard .section-carburant > .card-title,
+#sectionResultats .station-section-title {
+  min-height: 44px;
+  margin-bottom: 12px;
+  color: var(--panneau-marine);
+  font: 800 29px/1.05 Panneaux, 'Arial Narrow', sans-serif;
+  letter-spacing: 0;
+}
+#paramsCard .section-carburant > .card-title,
+#sectionResultats .station-section-title,
+#stationModeTitle {
+  display: block;
+  align-content: center;
+  --illustration: url('./panneaux-pompe.svg');
+  --largeur-illustration: 28px;
+}
+#paramsCard .section-carburant > .card-title {
+  --illustration: url('./panneaux-voiture.svg');
+  --largeur-illustration: 54px;
+}
+#paramsCard .section-carburant > .card-title::after,
+#sectionResultats .station-section-title::after,
+#stationModeTitle::after {
+  /* L’illustration suit le dernier mot, même sur deux lignes. */
+  content: '\2060';
+  padding-inline-start: calc(16px + var(--largeur-illustration));
+  background: var(--illustration) right center / var(--largeur-illustration) auto no-repeat;
+  position: relative;
+  top: .075em;
+}
+#sectionResultats .station-section-title {
+  margin-bottom: 0;
+}
+#stationModeTitle {
+  padding-right: var(--panneau-marge);
+  background-image: none;
+}
+#stationModeTitle::after {
+  filter: drop-shadow(0 0 1px white);
+}
+#paramsCard .points-wrap::before {
+  left: 4px;
+  width: 6px;
+  background: repeating-linear-gradient(to bottom, var(--panneau-jaune) 0 5px, transparent 5px 12px) center / 1.5px 100% no-repeat var(--panneau-marine);
+}
+#calcBtn, #stationSearchBtn, .presentation .cta, .decision .cta {
+  background-color: var(--panneau-marine);
+  color: white;
+  border-radius: 4px;
+  padding-inline: 20px 30px;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
+}
+#stationSearchBtn { background-color: #276944; }
+:is(#calcBtn, #stationSearchBtn, .presentation .cta, .decision .cta):focus-visible {
+  outline: 3px solid var(--panneau-jaune);
+  outline-offset: -5px;
+}
+#sectionResultats .route-row.sel .route-prix {
+  color: var(--panneau-bleu);
+  font: 800 clamp(34px, 7vw, 46px)/1.02 Panneaux, 'Arial Narrow', sans-serif;
+  white-space: nowrap;
+}
+#modeStation .station-fields > .section-carburant {
+  padding: 14px 12px;
+  border-radius: 8px;
+  background: #e8f1fa;
+}
+.prix-trajet .prix-aller {
+  display: grid;
+  gap: 5px;
+  margin: 18px 0;
+  padding: 15px clamp(95px, 27%, 170px) 17px 18px;
+  color: white;
+  background: var(--fond-panneaux);
+  border-radius: 7px;
+  border-bottom: 5px solid var(--panneau-jaune);
+}
+.prix-trajet .prix-aller strong {
+  color: white;
+  font: 800 clamp(48px, 9vw, 72px)/1 Panneaux, 'Arial Narrow', sans-serif;
+}
+.presentation .hero-txt h1 {
+  margin: 0 0 16px;
+  border-radius: 6px;
+  padding-left: 16px;
+}
+@media (max-width: 430px) {
+  #stationModeTitle {font-size: 28px;}
+}
