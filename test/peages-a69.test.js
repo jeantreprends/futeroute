@@ -81,6 +81,7 @@ async function calculateur(rapide, zero, {
     pointVillePourPeage: async (lieu, coord) => { recentrages++; return pointsVilles[lieu] || {lieu, coord, change: false}; },
     normaliserTexteVille: s => s.toLowerCase(),
     hideError() {}, showError: m => { throw Error(m); }, setLoading() {},
+    cleRecents: () => 'visiteur', memoriserLieux() {},
     getPoints: () => villes, prixCarburantUtilise: () => 1.915,
     legAdviceRunId: 0, viderCacheTroncons() {}, geocode: async v => coords[villes.indexOf(v)],
     applySelectedRoute() {}, setStationTab() {}, rechercherStationMoinsChere: async () => {},

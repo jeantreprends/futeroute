@@ -39,7 +39,7 @@ a { color: var(--lien); text-underline-offset: 3px; }
   font-size: .875rem; font-weight: 650; color: #4d657d; border-bottom: 3px solid transparent;
 }
 .rubriques a:hover, .rubriques a[aria-current] { color: #0b57a4; border-color: #1976d2; }
-.card, .section, .hero, .adn {
+.card, :where(body:not(.presentation)) .section {
   background: white; border-radius: var(--rayon-carte); box-shadow: var(--ombre-carte);
   padding: clamp(16px, 3vw, 26px); margin-top: 14px; min-width: 0;
 }
@@ -55,20 +55,33 @@ footer {
 }
 footer a, .breadcrumb a { font-weight: 600; }
 
+/* À propos : les sections partagent le fond de page et le même axe de lecture. */
+.presentation .entete.navigation-site { background: transparent; border: 0; border-radius: 0; padding-inline: 0; }
+.presentation :is(.hero, .section, .adn, .final) { margin-top: clamp(32px, 5vw, 54px); }
+.presentation .hero-txt h1 {
+  margin-bottom: 18px; color: var(--panneau-marine);
+  font: 800 clamp(29px, 3.6vw, 40px)/1.05 Panneaux, 'Arial Narrow', sans-serif;
+}
+.presentation .cta {
+  display: inline-block; padding: 8px 0; background: transparent; color: var(--lien);
+  text-decoration: underline; text-underline-offset: .2em;
+}
+.presentation .cta::after { content: ' →'; }
+
 .q { font-weight: 700; color: var(--titre); margin-bottom: 10px; }
 .hl-bleu { color: var(--bleu); }
 .hl-vert { color: #276b32; }
 .hl-orange { color: #865c18; }
 .rep { margin: 14px 0 0; color: var(--secondaire); }
 .hero-action { margin-top: 18px; }
-.badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.badge { background: #e8f5e9; color: #276b32; }
-.badge.bleu { background: #eef5fc; color: var(--lien); }
-.badge, .num { padding: 3px 8px; border-radius: var(--rayon-commande); font-size: .78rem; font-weight: 650; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 10px; }
+.badge { color: #276b32; }
+.badge.bleu { color: var(--lien); }
+.badge, .num { font-size: .78rem; font-weight: 650; }
 .steps + p { margin-top: 16px; }
 .steps, .feats, .adn-cols { display: grid; gap: 14px; }
 .step, .feat { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
-.num { flex-shrink: 0; color: var(--lien); background: #eef5fc; }
+.num { flex-shrink: 0; color: var(--lien); }
 .step, .feat, .adn p, details p { font-size: .9rem; }
 .feat + .feat, .step + .step { border-top: 1px solid var(--separateur); padding-top: 12px; }
 .feat .ico { flex: none; }

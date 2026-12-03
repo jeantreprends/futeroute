@@ -9,32 +9,24 @@
   --panneau-jaune: #ffb703;
   --panneau-bleu: #1967b9;
   --panneau-marge: clamp(16px, 3vw, 26px);
-  --fond-panneaux: var(--panneau-marine) url('./panneaux-seuls.svg') right var(--panneau-marge) center / auto 62px no-repeat;
+  --fond-panneaux: var(--panneau-marine) url('./panneaux-seuls.svg') right var(--panneau-marge) center / auto 54px no-repeat;
 }
 #paramsCard > .section:first-child > .card-title,
 #sectionResultats > .card-title,
-#stationModeTitle,
-.presentation .hero-txt h1 {
+#stationModeTitle {
   box-sizing: border-box;
-  min-height: 96px;
+  min-height: 84px;
   display: flex;
   align-items: center;
   margin: calc(-1 * var(--panneau-marge)) calc(-1 * var(--panneau-marge)) 18px;
-  padding: 14px clamp(108px, 29%, 175px) 15px var(--panneau-marge);
+  padding: 12px clamp(84px, 26%, 152px) 13px var(--panneau-marge);
   border-radius: var(--rayon-carte, 12px) var(--rayon-carte, 12px) 0 0;
-  border-bottom: 5px solid var(--panneau-jaune);
+  border-bottom: 4px solid var(--panneau-jaune);
   background: var(--fond-panneaux);
   color: white;
-  font: 800 clamp(32px, 4vw, 44px)/1.02 Panneaux, 'Arial Narrow', sans-serif;
+  font: 800 clamp(29px, 3.6vw, 40px)/1.02 Panneaux, 'Arial Narrow', sans-serif;
   letter-spacing: 0;
   text-transform: none;
-}
-#paramsCard > .section:first-child > .card-title {
-  min-height: 84px;
-  padding: 12px clamp(84px, 26%, 152px) 13px var(--panneau-marge);
-  border-bottom-width: 4px;
-  font-size: clamp(29px, 3.6vw, 40px);
-  background-size: auto 54px;
 }
 #paramsCard > .section-carburant {
   padding-top: calc(var(--panneau-marge) - 5px);
@@ -73,6 +65,7 @@
   margin-bottom: 0;
 }
 #stationModeTitle {
+  --largeur-illustration: 25px;
   padding-right: var(--panneau-marge);
   background-image: none;
 }
@@ -84,7 +77,7 @@
   width: 6px;
   background: repeating-linear-gradient(to bottom, var(--panneau-jaune) 0 5px, transparent 5px 12px) center / 1.5px 100% no-repeat var(--panneau-marine);
 }
-#calcBtn, #stationSearchBtn, .presentation .cta, .decision .cta {
+#calcBtn, #stationSearchBtn, .decision .cta {
   background-color: var(--panneau-marine);
   color: white;
   border-radius: 4px;
@@ -92,7 +85,7 @@
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);
 }
 #stationSearchBtn { background-color: #276944; }
-:is(#calcBtn, #stationSearchBtn, .presentation .cta, .decision .cta):focus-visible {
+:is(#calcBtn, #stationSearchBtn, .decision .cta):focus-visible {
   outline: 3px solid var(--panneau-jaune);
   outline-offset: -5px;
 }
@@ -108,23 +101,19 @@
 }
 .prix-trajet .prix-aller {
   display: grid;
-  gap: 5px;
+  gap: 4px;
   margin: 18px 0;
-  padding: 15px clamp(95px, 27%, 170px) 17px 18px;
+  padding: 13px clamp(84px, 24%, 150px) 15px 16px;
+  font-size: .9rem;
   color: white;
   background: var(--fond-panneaux);
   border-radius: 7px;
-  border-bottom: 5px solid var(--panneau-jaune);
+  border-bottom: 4px solid var(--panneau-jaune);
 }
 .prix-trajet .prix-aller strong {
   color: white;
-  font: 800 clamp(48px, 9vw, 72px)/1 Panneaux, 'Arial Narrow', sans-serif;
-}
-.presentation .hero-txt h1 {
-  margin: 0 0 16px;
-  border-radius: 6px;
-  padding-left: 16px;
+  font: 800 clamp(43px, 8.1vw, 65px)/1 Panneaux, 'Arial Narrow', sans-serif;
 }
 @media (max-width: 430px) {
-  #stationModeTitle {font-size: 28px;}
+  #stationModeTitle {font-size: 25px;}
 }

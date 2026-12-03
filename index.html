@@ -621,10 +621,15 @@
       border-radius: 12px;
       box-shadow: 0 6px 20px rgba(0,0,0,0.12);
       z-index: 999;
-      overflow: hidden;
+      max-height: min(320px, 42vh);
+      overflow-y: auto; overscroll-behavior: contain;
       display: none;
     }
+    .autocomplete-titre {
+      padding: 6px 13px 3px; color: #52677a; font-size: 12px; font-weight: 700;
+    }
     .autocomplete-item {
+      width: 100%; text-align: left; font-family: inherit; background: white; border: 0;
       padding: 9px 13px;
       font-size: 13px;
       color: #1a2433;
@@ -2336,6 +2341,8 @@ const DEBUG_FORCE_VIAMICHELIN = DEBUG_FORCE_PEAGE === 'viamichelin';
 // Autocomplétion
 let champSuggestions = null;
 let minuterieSuggestions;
+let filtreSuggestions = '';
+let resultatsSuggestions = [];
 
 // Codes pays ISO 3166-1 alpha-2 pour filtrer les résultats Photon (le reste
 // de l'Europe, la France étant déjà couverte par la BAN dans searchPlaces).
@@ -2609,17 +2616,16 @@ function initCompte() {
   } catch (e) { return; }
   btn.style.display = 'block';
   sbClient.auth.onAuthStateChange((event, session) => {
-    sbUser = (session && session.user) || null;
+    if (sbUser?.id !== session?.user?.id) {
+      fermerSuggestions();
+      if (sbUser) viderFavorisLocaux();
+    }
+    sbUser = session?.user || null;
     majCompteUI();
     // INITIAL_SESSION = session restaurée au chargement de la page : il faut
     // synchroniser là aussi, sinon un appareil déjà connecté ne voit jamais
     // les ajouts/suppressions faits ailleurs entre deux visites.
     if (event === 'SIGNED_IN' || (event === 'INITIAL_SESSION' && sbUser)) syncDepuisCloud();
-    // Déconnexion (explicite ou session expirée / autre onglet) : on efface
-    // les favoris du compte affichés localement. Un utilisateur jamais
-    // connecté ne reçoit pas SIGNED_OUT, donc ses favoris locaux anonymes
-    // sont préservés - seuls ceux d'un compte connecté sont effacés.
-    if (event === 'SIGNED_OUT') viderFavorisLocaux();
   });
   afficherErreurLienMagique();
 }
@@ -2772,7 +2778,7 @@ async function seDeconnecter() {
   // encore synchronisé, et on va justement vider le local juste après. Sans
   // ce flush, ce favori serait perdu (jamais arrivé jusqu'au compte).
   clearTimeout(syncTimer);
-  try { await syncVersCloud(); } catch (e) {}
+  try { await syncDepuisCloud(); } catch (e) {}
   // La déconnexion émet SIGNED_OUT, qui efface les favoris du compte affichés
   // localement (voir onAuthStateChange) : ils appartiennent au compte, pas à
   // l'appareil, et reviennent intacts depuis le cloud à la reconnexion.
@@ -2814,47 +2820,65 @@ function viderFavorisLocaux() {
 let dernierSyncMs = 0;
 let chaineSyncDepuisCloud = Promise.resolve();
 function syncDepuisCloud() {
-  chaineSyncDepuisCloud = chaineSyncDepuisCloud.then(syncDepuisCloudInterne, syncDepuisCloudInterne);
+  const id = sbUser?.id;
+  if (!id) return Promise.resolve();
+  const synchroniser = () => syncDepuisCloudInterne(id);
+  chaineSyncDepuisCloud = chaineSyncDepuisCloud.then(synchroniser, synchroniser);
   return chaineSyncDepuisCloud;
 }
-async function syncDepuisCloudInterne() {
-  if (!sbClient || !sbUser) return;
+async function syncDepuisCloudInterne(id) {
+  if (!sbClient || sbUser?.id !== id) return;
   const statusEl = document.getElementById('syncStatus');
   try {
-    // La colonne "lieux" a été ajoutée après coup : si la base ne l'a pas
-    // encore (script SQL non rejoué), on relit sans elle plutôt que de casser
-    // toute la synchronisation des véhicules et trajets.
-    let data = null, error = null;
-    ({ data, error } = await sbClient.from('user_data')
-      .select('vehicules,trajets,lieux').eq('user_id', sbUser.id).maybeSingle());
-    if (error) {
-      colonneLieuxAbsente = true;
-      ({ data, error } = await sbClient.from('user_data')
-        .select('vehicules,trajets').eq('user_id', sbUser.id).maybeSingle());
+    // Une mise à jour concurrente sur un autre appareil impose une nouvelle fusion.
+    for (let essai = 0; essai < 3; essai++) {
+      const champs = colonneLieuxAbsente ? 'vehicules,trajets,updated_at' : 'vehicules,trajets,updated_at,lieux';
+      const table = sbClient.from('user_data');
+      const { data, error } = await table.select(champs).eq('user_id', id).maybeSingle();
+      if (sbUser?.id !== id) return;
+      if (error) {
+        if (!colonneLieuxAbsente && /lieux/i.test(error.message) && ['42703', 'PGRST204'].includes(error.code)) {
+          colonneLieuxAbsente = true;
+          continue;
+        }
+        throw error;
+      }
+      const vehicules = fusionnerListes(loadStore(VEHICULES_KEY), data?.vehicules || [], cleVehicule);
+      const trajets = fusionnerListes(loadStore(TRAJETS_KEY), data?.trajets || [], cleTrajet);
+      const lieuxCloud = Array.isArray(data?.lieux) ? data.lieux : [];
+      const favoris = fusionnerListes(getFavPlacesRaw(), lieuxCloud.map(normaliserLieu).filter(Boolean), cleLieu);
+      const recents = fusionnerRecents([...getLieuxRecents(), ...lieuxCloud.filter(l => l?.type === 'recent')]);
+      try {
+        localStorage.setItem(VEHICULES_KEY, JSON.stringify(vehicules));
+        localStorage.setItem(TRAJETS_KEY, JSON.stringify(trajets));
+        localStorage.setItem(FAV_PLACES_KEY, JSON.stringify(favoris));
+        localStorage.setItem(cleRecents(), JSON.stringify(recents));
+      } catch {}
+      renderVehChips();
+      renderTrajetChips();
+      document.querySelectorAll('#points .point-input').forEach(syncStarForInput);
+      if (champSuggestions && document.activeElement === champSuggestions) afficherSuggestions(champSuggestions);
+
+      const ligne = { vehicules, trajets };
+      if (!colonneLieuxAbsente) ligne.lieux = [...favoris, ...recents];
+      if (!data || Object.keys(ligne).some(k => JSON.stringify(ligne[k]) !== JSON.stringify(data[k]))) {
+        const precedenteMaj = Date.parse(data?.updated_at) || 0;
+        ligne.updated_at = new Date(Math.max(Date.now(), precedenteMaj + 1)).toISOString();
+        const ecriture = data
+          ? table.update(ligne).eq('user_id', id).eq('updated_at', data.updated_at)
+          : table.insert({ ...ligne, user_id: id });
+        const resultat = await ecriture.select('user_id');
+        if (sbUser?.id !== id) return;
+        if (resultat.error?.code === '23505' || (!resultat.error && !resultat.data?.length)) continue;
+        if (resultat.error) throw resultat.error;
+      }
+      dernierSyncMs = Date.now();
+      if (statusEl) statusEl.textContent = '✓';
+      return;
     }
-    if (error) throw error;
-    const distants = data || {};
-    // Fusion par clé, la version la plus récente gagne (tombales comprises,
-    // donc les suppressions faites sur un autre appareil s'appliquent ici).
-    const veh = fusionnerListes(loadStore(VEHICULES_KEY),
-      Array.isArray(distants.vehicules) ? distants.vehicules : [], cleVehicule);
-    const traj = fusionnerListes(loadStore(TRAJETS_KEY),
-      Array.isArray(distants.trajets) ? distants.trajets : [], cleTrajet);
-    const lieux = fusionnerListes(getFavPlacesRaw(),
-      (Array.isArray(distants.lieux) ? distants.lieux : []).map(normaliserLieu).filter(Boolean), cleLieu);
-    try {
-      localStorage.setItem(VEHICULES_KEY, JSON.stringify(veh));
-      localStorage.setItem(TRAJETS_KEY, JSON.stringify(traj));
-      localStorage.setItem(FAV_PLACES_KEY, JSON.stringify(lieux));
-    } catch (e) {}
-    renderVehChips();
-    renderTrajetChips();
-    document.querySelectorAll('#points .point-input').forEach(syncStarForInput);
-    await syncVersCloud();
-    dernierSyncMs = Date.now();
-    if (statusEl) statusEl.textContent = '✓';
-  } catch (e) {
-    if (statusEl) statusEl.textContent = '(synchronisation indisponible)';
+    planifierSync();
+  } catch {
+    if (sbUser?.id === id && statusEl) statusEl.textContent = '(synchronisation indisponible)';
   }
 }
 
@@ -2875,26 +2899,7 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-async function syncVersCloud() {
-  if (!sbClient || !sbUser) return;
-  try {
-    const ligne = {
-      user_id: sbUser.id,
-      vehicules: loadStore(VEHICULES_KEY),
-      trajets: loadStore(TRAJETS_KEY),
-      updated_at: new Date().toISOString(),
-    };
-    if (!colonneLieuxAbsente) ligne.lieux = getFavPlacesRaw();
-    const { error } = await sbClient.from('user_data').upsert(ligne);
-    // Colonne "lieux" pas encore créée en base : on retente sans elle, pour ne
-    // pas perdre l'enregistrement des véhicules et trajets au passage.
-    if (error && !colonneLieuxAbsente) {
-      colonneLieuxAbsente = true;
-      delete ligne.lieux;
-      await sbClient.from('user_data').upsert(ligne);
-    }
-  } catch (e) { /* best-effort : le local reste la référence */ }
-}
+window.addEventListener('online', syncDepuisCloud);
 
 // Attend DOMContentLoaded : le script Supabase est chargé en `defer` (voir
 // plus haut), donc pas encore exécuté si on appelait initCompte() ici
@@ -3344,34 +3349,76 @@ function fermerSuggestions() {
     champSuggestions = null;
   }
 }
-// Au focus, proposer tous les favoris. Pendant la saisie, garder uniquement
-// ceux qui correspondent au texte, puis compléter avec les résultats réseau.
 function normaliserAdresse(label) {
-  return (label || '').trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  return (label || '').trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/\s+/g, ' ');
 }
 
-function afficherSuggestions(input, favoris, lieux = []) {
+// Historique distinct pour le visiteur et pour chaque compte utilisé sur cet appareil.
+// Dans user_data.lieux, les récents portent un label ; les favoris conservent leur nom.
+function cleRecents() { return 'futerouteLieuxRecents:' + (sbUser?.id || 'visiteur'); }
+function fusionnerRecents(lieux) {
+  const uniques = new Map();
+  for (const lieu of lieux) {
+    if (typeof lieu?.label !== 'string' || !Number.isFinite(lieu.maj)) continue;
+    const cle = normaliserAdresse(lieu.label);
+    if (cle && (!uniques.has(cle) || lieu.maj > uniques.get(cle).maj)) {
+      uniques.set(cle, { type: 'recent', label: lieu.label.trim(), maj: lieu.maj });
+    }
+  }
+  return [...uniques.values()].sort((a, b) => b.maj - a.maj || a.label.localeCompare(b.label, 'fr')).slice(0, 3);
+}
+function getLieuxRecents() { return fusionnerRecents(loadStore(cleRecents())); }
+function memoriserLieux(labels) {
+  const anciens = getLieuxRecents();
+  const debut = Math.max(Date.now(), (anciens[0]?.maj || 0) + 1);
+  const nouveaux = labels.map((label, i) => ({ label, maj: debut + i }));
+  saveStore(cleRecents(), fusionnerRecents([...nouveaux, ...anciens]));
+  planifierSync();
+}
+
+function afficherSuggestions(input) {
   const liste = input.parentElement.querySelector('.autocomplete-list');
   const vus = new Set();
   liste.replaceChildren();
-  function ajouter(label, texte) {
-    const cle = normaliserAdresse(label);
-    if (!cle || vus.has(cle) || vus.size >= 6) return;
-    vus.add(cle);
-    const item = document.createElement('div');
-    item.className = 'autocomplete-item';
-    item.textContent = texte;
-    item.addEventListener('mousedown', e => e.preventDefault());
-    item.addEventListener('click', () => {
-      input.value = label;
-      fermerSuggestions();
-      resetResultat();
-      syncStarForInput(input);
-    });
-    liste.appendChild(item);
+  const favoris = getFavPlaces();
+  const favorisParCle = new Set(favoris.map(normaliserAdresse));
+  function groupe(titre, propositions, max) {
+    const bloc = document.createElement('div');
+    for (const { label, displayLabel } of propositions) {
+      const cle = normaliserAdresse(label);
+      if (!cle || vus.has(cle)) continue;
+      vus.add(cle);
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'autocomplete-item';
+      item.textContent = (favorisParCle.has(cle) ? '★ ' : '') + (displayLabel || label);
+      item.addEventListener('mousedown', e => e.preventDefault());
+      item.addEventListener('keydown', e => { if (e.key === 'Enter') e.stopPropagation(); });
+      item.addEventListener('click', () => {
+        input.value = label;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        memoriserLieux([label]);
+        input.focus({ preventScroll: true });
+        fermerSuggestions();
+      });
+      bloc.appendChild(item);
+      if (bloc.childElementCount >= max) break;
+    }
+    if (!bloc.childElementCount) return 0;
+    bloc.setAttribute('role', 'group');
+    bloc.setAttribute('aria-label', titre);
+    const nombre = bloc.childElementCount;
+    const entete = document.createElement('div');
+    entete.className = 'autocomplete-titre';
+    entete.textContent = titre;
+    bloc.prepend(entete);
+    liste.appendChild(bloc);
+    return nombre;
   }
-  favoris.forEach(label => ajouter(label, '★ ' + label));
-  lieux.forEach(lieu => ajouter(lieu.label, lieu.displayLabel || lieu.label));
+  const correspond = label => normaliserAdresse(label).includes(filtreSuggestions);
+  groupe('Lieux récents', getLieuxRecents().filter(l => correspond(l.label)), 3);
+  const n = groupe('Favoris', favoris.filter(correspond).map(label => ({ label })), 6);
+  if (n < 6) groupe('Suggestions', resultatsSuggestions, 6 - n);
   liste.style.display = vus.size ? 'block' : 'none';
 }
 
@@ -3379,23 +3426,26 @@ function ouvrirFavoris(input) {
   if (input.readOnly) return;
   fermerSuggestions();
   champSuggestions = input;
-  afficherSuggestions(input, getFavPlaces());
+  filtreSuggestions = '';
+  resultatsSuggestions = [];
+  afficherSuggestions(input);
 }
 
 function onAutoComplete(input) {
   fermerSuggestions();
   champSuggestions = input;
   const valeur = input.value.trim();
-  const recherche = normaliserAdresse(valeur);
-  const favoris = getFavPlaces().filter(label => normaliserAdresse(label).includes(recherche));
-  afficherSuggestions(input, favoris);
-  if (valeur.length < 3 || favoris.length >= 6) return;
+  filtreSuggestions = normaliserAdresse(valeur);
+  resultatsSuggestions = [];
+  afficherSuggestions(input);
+  if (valeur.length < 3) return;
   const minuterie = minuterieSuggestions = setTimeout(async () => {
     try {
       const lieux = await searchPlaces(valeur, 10);
       if (minuterie !== minuterieSuggestions || input.value.trim() !== valeur || !input.isConnected) return;
-      afficherSuggestions(input, favoris, lieux);
-    } catch { /* Les favoris locaux restent disponibles hors ligne. */ }
+      resultatsSuggestions = lieux;
+      afficherSuggestions(input);
+    } catch { /* L’historique et les favoris restent disponibles hors ligne. */ }
   }, 300);
 }
 
@@ -3406,13 +3456,21 @@ document.addEventListener('pointerdown', e => {
   if (!liste?.contains(e.target)) fermerSuggestions();
 }, true);
 document.addEventListener('focusout', e => {
-  if (e.target === champSuggestions) fermerSuggestions();
+  if (!champSuggestions) return;
+  const liste = champSuggestions.parentElement.querySelector('.autocomplete-list');
+  if ((e.target === champSuggestions || liste.contains(e.target)) &&
+      e.relatedTarget !== champSuggestions && !liste.contains(e.relatedTarget)) fermerSuggestions();
 });
 document.addEventListener('click', e => {
   if (e.target.matches?.('input.point-input')) ouvrirFavoris(e.target);
 });
-document.addEventListener('wheel', fermerSuggestions, { capture: true, passive: true });
-document.addEventListener('touchmove', fermerSuggestions, { capture: true, passive: true });
+function fermerAuDefilement(e) {
+  const liste = e.target.closest?.('.autocomplete-list');
+  if (liste && liste.scrollHeight > liste.clientHeight) return;
+  fermerSuggestions();
+}
+document.addEventListener('wheel', fermerAuDefilement, { capture: true, passive: true });
+document.addEventListener('touchmove', fermerAuDefilement, { capture: true, passive: true });
 // Le clavier mobile peut déplacer la page de lui-même juste après le focus.
 // Un geste de défilement est déjà détecté par touchmove ou wheel.
 document.addEventListener('keydown', e => {
@@ -5331,6 +5389,7 @@ async function rechercherStationStandalone() {
   invaliderRechercheStation();
   const version = versionRechercheStation;
   const adresse = document.getElementById('stationAdresse').value.trim();
+  const historique = cleRecents();
   const type = document.getElementById('carburantStation').value;
 
   setStationLoading(true);
@@ -5350,6 +5409,7 @@ async function rechercherStationStandalone() {
     if (!stationGeoCoords && !adresse) { showStationError('⚠️ Indiquez votre adresse ou utilisez votre position actuelle.'); return; }
     const coords = stationGeoCoords || await geocode(adresse);
     if (version !== versionRechercheStation) return;
+    if (!stationGeoCoords && historique === cleRecents()) memoriserLieux([adresse]);
     lastStationSearchStandalone = { lat: coords[1], lon: coords[0], type, rayon: STATION_RAYON_KM, mode: 'min' };
     await afficherStationStandalone();
   } catch(e) {
@@ -6875,6 +6935,7 @@ function appendTollVerdict(row, rapide, zero, facteur) {
 async function calculer() {
   hideError();
   const apiKey  = document.getElementById('apiKey').value.trim();
+  const historique = cleRecents();
   const allPts  = getPoints();
   const depart  = allPts[0] || '';
   const arrivee = allPts[allPts.length - 1] || '';
@@ -6898,6 +6959,7 @@ async function calculer() {
   try {
     // Géocode tous les points dans l'ordre : départ, étapes…, destination.
     const coords = await Promise.all(lieux.map(l => geocode(l)));
+    if (historique === cleRecents()) memoriserLieux(lieux);
     const c1 = coords[0], c2 = coords[coords.length - 1];
 
     // Les 2 itinéraires en parallèle. Seul le rapide est indispensable : le
