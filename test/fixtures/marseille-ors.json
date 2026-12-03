@@ -1,0 +1,227 @@
+{
+  "carenage": {
+    "coords": [
+      [
+        5.356,
+        43.288
+      ],
+      [
+        5.415,
+        43.287
+      ]
+    ],
+    "route": {
+      "summary": {
+        "distance": 6150.5,
+        "duration": 636.7
+      },
+      "geometry": "_uegG}au_@nDeCDE@Ka@gC[uAO[CMe@oESmBk@D{ALm@@i@sFk@eGe@wE[sDwA\\}A^y@RC?c@LSDIAeAT{Bf@E?OKGS@q@@SFOLKLCx@HdARj@CZOLGFMDY?UQoEO_CIyA?wBb@sDf@uBf@_Bt@aBpAmBxLuN~BaD|AkChB}DrAqEbA{En@iEnGgf@jAmJTuCJgDZuT~@}IHu@F_BAkAEaAa@eGKwCM_DWqCCyAAwBAc@Qu@EOIM@IS{@SyBCiAIYEI]~@Wd@ETAf@wDToDTM}BO{CQsDGmAc@sD?[@YAc@[uFQwCSiDAMCi@EcACWg@yIOmCIsAAQe@iIASE_BCk@Be@Jg@VqA@uB?ODm@",
+      "extras": {
+        "tollways": {
+          "summary": [
+            {
+              "value": 0.0,
+              "distance": 3432.6,
+              "amount": 55.81
+            },
+            {
+              "value": 1.0,
+              "distance": 2717.9,
+              "amount": 44.19
+            }
+          ],
+          "values": [
+            [
+              0,
+              37,
+              0
+            ],
+            [
+              37,
+              65,
+              1
+            ],
+            [
+              65,
+              118,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "carenage-zero": {
+    "coords": [
+      [
+        5.356,
+        43.288
+      ],
+      [
+        5.415,
+        43.287
+      ]
+    ],
+    "route": {
+      "summary": {
+        "distance": 5912.6,
+        "duration": 658.9
+      },
+      "geometry": "_uegG}au_@nDeCDE@Ka@gC[uAO[CMe@oESmBk@D{ALm@@i@sFk@eGe@wE[sDI{@_@uDa@iEm@mGg@wFEe@QiBYuCVI@KEm@DQdAsAVYHU@WA[OoDEeAw@iQYgGAKI}ACq@DKp@WFKBSLyCASEOSS]SKQEScAiFCKEYYqAWoAMsCIgBLALElBw@tB{@dAc@|Aq@`DqAdDuAhEiBJq@Kg@]gA]mBAKuBwLw@aEgAoGeAiGq@uD}@gFG_@y@{Ee@iCW{AAIo@qDa@{BAIg@oC?]E[EUSAq@AOJm@CaAQy@_@y@u@qAcBCSQS^qBHg@rAcGFYHSLO`AiAd@m@BMn@cBHE?OLy@b@eCF[No@b@kAHULYRe@Pg@~BcGh@aA\\g@p@kATu@\\eALo@XiCZgAx@uBLSJQl@[tAg@ASE_BCk@Be@Jg@VqA@uB?ODm@",
+      "extras": {
+        "tollways": {
+          "summary": [
+            {
+              "value": 0.0,
+              "distance": 5912.6,
+              "amount": 100.0
+            }
+          ],
+          "values": [
+            [
+              0,
+              144,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "sud": {
+    "coords": [
+      [
+        5.3775,
+        43.3075
+      ],
+      [
+        5.395,
+        43.258
+      ]
+    ],
+    "route": {
+      "summary": {
+        "distance": 7627.9,
+        "duration": 898.1
+      },
+      "geometry": "gnigGigy_@tA}ADI?McEuIzDkFtI{IFMf@g@qAqCi@iARQz@}@POnGyFb@a@\\YfBpEXt@nAxCBRNd@LHJVFRPvC@P@FBNN`C~@?bDB~@B?PPlDP@~AKb@OlAGRCXAJFp@EDKjAIx@EHDlAE^CfAIXUhCq@VGpEaA|HeBHCvDy@xCq@jBc@LALElBw@tB{@dAc@|Aq@`DqAdDuAhEiBJq@V_Bb@aDf@{Df@iDl@mE~Af@Fq@HyABg@L?RFbIbBTGH{C?k@E]HaDJ]T_@RAPOFYA[CMEIH_@tBqEx@qBb@u@`@_AHMv@iApA}@bAEvA?hNrCzFv@zAL|@PrBl@ZR`KvQJHLDR?tBu@bCoAX[b@Sf@Ub@UNGd@UlCoAlFeCxAs@p@YvE}BnFcCb@UlB}@DC~CyA`Bu@hB{@vIaEz@_@hEuBn@YnB}@FLPPLE|A~GX`Bz@`F^|B",
+      "extras": {
+        "tollways": {
+          "summary": [
+            {
+              "value": 0.0,
+              "distance": 6305.0,
+              "amount": 82.66
+            },
+            {
+              "value": 1.0,
+              "distance": 1322.9,
+              "amount": 17.34
+            }
+          ],
+          "values": [
+            [
+              0,
+              95,
+              0
+            ],
+            [
+              95,
+              110,
+              1
+            ],
+            [
+              110,
+              114,
+              0
+            ],
+            [
+              114,
+              116,
+              1
+            ],
+            [
+              116,
+              145,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "sud-zero": {
+    "coords": [
+      [
+        5.3775,
+        43.3075
+      ],
+      [
+        5.395,
+        43.258
+      ]
+    ],
+    "route": {
+      "summary": {
+        "distance": 7059.3,
+        "duration": 958.0
+      },
+      "geometry": "gnigGigy_@tA}ADI?McEuIzDkFtI{IFMf@g@qAqCi@iARQz@}@POnGyFb@a@\\YfBpEXt@nAxCBRNd@LHJVFRPvC@P@FBNN`C~@?bDB~@B?PPlDP@~AKb@OlAGRCXAJFp@EDKjAIx@EHDlAE^CfAIXUhCq@VGpEaA|HeBHCvDy@xCq@jBc@LALElBw@tB{@dAc@|Aq@`DqAdDuAhEiBTx@P~@FX@HRfAHVJNPJt@LTA\\Q\\QJERAFAb@UXMr@]tAq@lKaFjI{DhB{@pEuBzG_D~E}BfFaChEuBbEkBVAVKf@UDHPHPAHCJSBQ?S|@_@DM~DkBb@Sf@Ub@UNGd@UlCoAlFeCxAs@p@YvE}BnFcCb@UlB}@DC~CyA`Bu@hB{@vIaEz@_@hEuBn@YnB}@FLPPLE|A~GX`Bz@`F^|B",
+      "extras": {
+        "tollways": {
+          "summary": [
+            {
+              "value": 0.0,
+              "distance": 7059.3,
+              "amount": 100.0
+            }
+          ],
+          "values": [
+            [
+              0,
+              137,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "gratuitLocal": {
+    "coords": [
+      [
+        5.4169,
+        43.2854
+      ],
+      [
+        5.4019,
+        43.2699
+      ]
+    ],
+    "route": {
+      "summary": {
+        "distance": 3483.1,
+        "duration": 438.0
+      },
+      "geometry": "weegGm~``@@VH\\NLBFFlAr@IBh@DFNLAXIl@?`@Fb@ZfAJtB@j@EBy@N{ATPbCKL?N?J@FbF@^?zAB|@@J?JIFh@R`DNfDA~C@`@P~Ab@pCVbBL|ALfFHbBRt@VxCHdBEj@FpAHfADv@Uj@Zj@nAdBv@r@jA~Ab@v@r@dA~@pA`BzBn@z@^d@NXDNr@DxBJHHhBHf@?Dh@\\GRLVd@JBv@|AFJ~DhHn@hAPVXh@HKr@cAdCaErCoEjA_BbA_ArA{@~@e@~BeAh@UXMv@_@d@SlC_Bb@[JQN_@l@eBb@{AOKEEYUOMKBc@nATR",
+      "extras": {
+        "tollways": {
+          "summary": [
+            {
+              "value": 0.0,
+              "distance": 3483.1,
+              "amount": 100.0
+            }
+          ],
+          "values": [
+            [
+              0,
+              103,
+              0
+            ]
+          ]
+        }
+      }
+    }
+  }
+}
