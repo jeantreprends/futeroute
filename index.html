@@ -2316,7 +2316,7 @@
 <script src="./polyline.js"></script>
 <script src="./peages-a69.js?v=1"></script>
 <script src="./villes-peages.js?v=1"></script>
-<script src="./noms-peages.js?v=2"></script>
+<script src="./noms-peages.js?v=3"></script>
 <script>
 // Débogage : ?peage=vinci ou ?peage=viamichelin force un repli péages
 // spécifique (sans passer par les autres sources ni le cache), pour pouvoir
@@ -5932,6 +5932,42 @@ async function getRoute(coords, apiKey, avoid, analyserPeages = true) {
     refsPeages: routeRefsPeages(brut.segments), statutsPeages: brut.extras?.tollways?.values };
 }
 
+// ORS numérote les arêtes par leurs indices dans la polyligne.
+function statutsPeageComplets(statuts, nbPoints) {
+  if (!Array.isArray(statuts) || !statuts.length || nbPoints < 2) return false;
+  let fin = 0;
+  for (const statut of statuts) {
+    if (!Array.isArray(statut)) return false;
+    const [de, a, type] = statut;
+    if (de !== fin || !Number.isInteger(a) || a < de || (type !== 0 && type !== 1)) return false;
+    fin = a;
+  }
+  return fin === nbPoints - 1;
+}
+
+// Un seul segment payant suffit à exclure 0 € ; la gratuité exige le tracé entier.
+function statutPeageRoute(route) {
+  const statuts = route?.statutsPeages;
+  if (!Array.isArray(statuts) || !statuts.length) return null;
+  if (statuts.some(s => s?.[2] === 1 && s[1] > s[0])) return 'payant';
+  return route.polyline && statutsPeageComplets(statuts, decodePolyline(route.polyline, 5).length)
+    && statuts.every(s => s[2] === 0) ? 'gratuit' : null;
+}
+
+function peagesLimitesAuxTunnelsPrado(route, points) {
+  const statuts = route.statutsPeages;
+  if (!statutsPeageComplets(statuts, points.length)) return false;
+  const payants = statuts.filter(([de, a, type]) => type === 1 && a > de);
+  // Un tarif isolé du Prado n'est pas le total si ORS marque un péage ailleurs.
+  return payants.length > 0 && payants.every(([de, a]) => points.slice(de, a + 1)
+    .every(([lat, lon]) => lat >= 43.26 && lat <= 43.30 && lon >= 5.35 && lon <= 5.41));
+}
+
+function alternativeGratuiteDistincte(rapide, zero, peageAlternativeA69) {
+  return !!zero?.polyline && zero.polyline !== rapide.polyline
+    && (peageAlternativeA69 ? peageAlternativeA69.cost === 0 : statutPeageRoute(zero) === 'gratuit');
+}
+
 // URL du relais Cloudflare Worker (ViaMichelin, Vinci-autoroutes - contourne le blocage CORS).
 // ⚠️ Colle ici l'URL de TON Worker, ex : https://peage.toncompte.workers.dev
 const TOLL_PROXY_URL = 'https://peage.futeroute-services.workers.dev/';
@@ -5982,6 +6018,8 @@ async function getTolls(route, c1, c2, depart, arrivee) {
   const polyline = route && typeof route.polyline === 'string' ? route.polyline : null;
   if (!polyline || !TOLL_PROXY_URL) return null;
 
+  const positifRequis = statutPeageRoute(route) === 'payant';
+  const admissible = cost => Number.isFinite(cost) && (positifRequis ? cost > 0 : cost >= 0);
   if (DEBUG_FORCE_VINCI) return await getTollsVinci(route);
   if (DEBUG_FORCE_VIAMICHELIN) return await getTollsViaMichelin(c1, c2, depart, arrivee);
 
@@ -5989,15 +6027,16 @@ async function getTolls(route, c1, c2, depart, arrivee) {
   const cacheKey = (c1 && c2) ? tollCacheKey(c1, c2) : null;
   if (cacheKey) {
     const cached = tollCacheGet(cacheKey);
-    if (cached && typeof cached.cost === 'number') return cached;
-    if (typeof cached === 'number') return { cost: cached, details: null };
+    if (admissible(cached?.cost)) return cached;
+    if (admissible(cached)) return { cost: cached, details: null };
   }
 
   let result = await getTollsVinci(route);
-  if (!result) result = await getTollsViaMichelin(c1, c2, depart, arrivee);
+  if (!admissible(result?.cost)) result = await getTollsViaMichelin(c1, c2, depart, arrivee);
+  if (!admissible(result?.cost)) return null;
 
   // On ne met en cache qu'un coût valide (jamais un échec/N/A).
-  if (cacheKey && result && typeof result.cost === 'number') tollCacheSet(cacheKey, result);
+  if (cacheKey) tollCacheSet(cacheKey, result);
   return result;
 }
 
@@ -6011,7 +6050,8 @@ async function getTollsVinci(route) {
   const polyline5 = route && route.polyline;
   if (typeof polyline5 !== 'string') return null;
   try {
-    const polyline6 = encodePolyline(decodePolyline(polyline5, 5), 6);
+    const points = decodePolyline(polyline5, 5);
+    const polyline6 = encodePolyline(points, 6);
 
     const legsResp = await fetch(TOLL_PROXY_URL, {
       method: 'POST',
@@ -6020,7 +6060,7 @@ async function getTollsVinci(route) {
     });
     if (!legsResp.ok) return null;
     const legs = await legsResp.json();
-    if (!Array.isArray(legs) || legs.length < 2) return null;
+    if (!Array.isArray(legs)) return null;
 
     // Une même gare de péage peut apparaître sur plusieurs Placemarks
     // consécutifs du tracé KML (plusieurs points échantillonnés dans sa
@@ -6052,7 +6092,11 @@ async function getTollsVinci(route) {
         codesVus.add(g.code);
         return true;
       });
-    if (gates.length < 2) return null;
+    // Les tunnels Prado ont un tarif par passage, sans gare de sortie.
+    // Ne pas généraliser à une gare isolée d’un réseau fermé.
+    const pradoSeul = gates.length === 1 && /^4200[24]$/.test(gates[0].code)
+      && peagesLimitesAuxTunnelsPrado(route, points);
+    if (gates.length < 2 && !pradoSeul) return null;
 
     // Dates de passage estimées. Vinci calcule le tarif selon l'heure réelle
     // de passage à CHAQUE gare (certains tarifs varient jour/nuit, heures
@@ -6087,8 +6131,10 @@ async function getTollsVinci(route) {
     // d'autoroute traversée) : on additionne tous les tronçons du trajet,
     // pas seulement le premier, et on garde le détail par tronçon.
     if (!Array.isArray(rateData)) return null;
-    const tarifs = rateData.filter(t => t && typeof t.price === 'number');
+    const tarifs = rateData.filter(t => t && Number.isFinite(t.price) && t.price >= 0);
     if (!tarifs.length) return null;
+    if (pradoSeul && (tarifs.length !== 1 || tarifs[0].price <= 0
+      || tarifs[0].entranceToll?.code !== gates[0].code || tarifs[0].exitToll != null)) return null;
 
     const cost = tarifs.reduce((somme, t) => somme + t.price, 0);
     // Les codes appartiennent à chaque tarif, pas à la position dans le tracé.
@@ -6556,7 +6602,7 @@ function renderRouteOptions() {
     const prix = document.createElement('span');
     prix.className = 'route-prix';
     prix.style.display = 'block';
-    prix.textContent = fmtEur(total * f);
+    prix.textContent = o.peageIncomplet ? 'Total indisponible' : fmtEur(total * f);
     right.appendChild(prix);
     const delta = document.createElement('span');
     delta.style.display = 'block';
@@ -6567,9 +6613,10 @@ function renderRouteOptions() {
       // Différence entre les deux totaux (péages + essence) : l'écart de
       // km/temps affiché juste au-dessus explique déjà pourquoi ce nombre
       // peut différer légèrement du seul prix des péages.
-      const refTotal = ref.coutA + (ref.coutPeage || 0);
+      const refTotal = ref.peageIncomplet ? null : ref.coutA + (ref.coutPeage || 0);
       const dE = (total - refTotal) * f;
-      if (dE <= -0.5) { delta.className = 'route-delta eco'; delta.textContent = '−' + fmtEur(-dE); }
+      if (refTotal === null) { delta.className = 'route-delta ref'; delta.textContent = ''; }
+      else if (dE <= -0.5) { delta.className = 'route-delta eco'; delta.textContent = '−' + fmtEur(-dE); }
       else if (dE >= 0.5) { delta.className = 'route-delta plus'; delta.textContent = '+' + fmtEur(dE); }
       else { delta.className = 'route-delta ref'; delta.textContent = 'même prix'; }
     }
@@ -6713,7 +6760,6 @@ async function analyserTronconsSansPeage(coords, lieux, apiKey, conso) {
   bloc.innerHTML = '<div class="leg-advice-title">Détail par tronçon</div>'
     + '<div class="leg-advice-loading">Analyse des tronçons en cours…</div>';
 
-  const memeTrace = (a, b) => Math.abs(a.distanceKm - b.distanceKm) < 1 && Math.abs(a.dureeSec - b.dureeSec) < 90;
   const rows = [];
   let unPeageDetecte = false; // au moins un tronçon avait un péage chiffrable (même si finalement pas rentable)
   // Tronçons analysés l'un après l'autre (pas en parallèle) pour rester
@@ -6729,8 +6775,8 @@ async function analyserTronconsSansPeage(coords, lieux, apiKey, conso) {
       const electrique = document.getElementById('carburant').value === 'electrique';
       const peageA69 = calculerPeagesA69(rapide, electrique);
       const peageAlternativeA69 = calculerPeagesA69(zero, electrique);
-      if (!zero || (peageAlternativeA69 && peageAlternativeA69.cost !== 0)
-        || (!peageA69 && memeTrace(zero, rapide))) continue;
+      if (!alternativeGratuiteDistincte(rapide, zero, peageAlternativeA69)
+        || (!peageA69 && statutPeageRoute(rapide) === 'gratuit')) continue;
       const peage = peageA69 || await getTollsVinci(rapide).catch(() => null);
       if (runId !== legAdviceRunId) return;
       if (!peage || typeof peage.cost !== 'number' || peage.cost <= 0) continue;
@@ -6862,17 +6908,11 @@ async function calculer() {
       return { depart, arrivee, polyline: route.polyline, distA, dureeSec: route.dureeSec, litresA, coutA: litresA * prixPourCalcul, coutPeage: null, peageDetails: null, unit };
     };
 
-    // Si le trajet le plus rapide et le trajet "zéro péage" sont en fait le
-    // même tracé (même distance, même durée), c'est qu'aucune autoroute à
-    // péage n'est empruntée : le prix est 0 €, un fait établi par le
-    // routage lui-même - pas la peine d'interroger Vinci/ViaMichelin, et
-    // surtout pas la peine de proposer un lien de secours qui n'a pas lieu
-    // d'être (cas fréquent des petits trajets locaux).
-    const memeTrace = (a, b) => Math.abs(a.distanceKm - b.distanceKm) < 1 && Math.abs(a.dureeSec - b.dureeSec) < 90;
-    // Toujours chiffrer l'A69 sur le tracé réel, avant l'heuristique
-    // de distance, le cache et le recentrage des adresses vers leur ville.
+    // L'A69 est chiffrée sur le tracé réel, avant tout recentrage.
+    // Des distances et durées voisines ne prouvent pas que deux routes sont identiques.
     const peageA69 = calculerPeagesA69(routeRapide, unit === 'kWh');
-    const aucunPeageAttendu = !peageA69 && !!routeZero && memeTrace(routeZero, routeRapide);
+    const statutRapide = statutPeageRoute(routeRapide);
+    const aucunPeageAttendu = !peageA69 && statutRapide === 'gratuit';
 
     // Péages du rapide (best-effort, Vinci puis ViaMichelin).
     // Pour un trajet direct, une adresse précise est ramenée à sa ville
@@ -6887,13 +6927,20 @@ async function calculer() {
           pointVillePourPeage(depart, c1),
           pointVillePourPeage(arrivee, c2),
         ]);
-        if (pDepart.change || pArrivee.change) {
+        // Deux adresses dans la même ville ne doivent pas devenir deux
+        // fois le même centre-ville (péages urbains, notamment à Marseille).
+        if ((pDepart.change || pArrivee.change)
+          && (pDepart.coord[0] !== pArrivee.coord[0] || pDepart.coord[1] !== pArrivee.coord[1])
+          && normaliserTexteVille(pDepart.lieu) !== normaliserTexteVille(pArrivee.lieu)) {
           const coordsPeage = [pDepart.coord, pArrivee.coord];
-          routePourPeage = await getRoute(coordsPeage, apiKey, false);
-          c1Peage = pDepart.coord;
-          c2Peage = pArrivee.coord;
-          departPeage = pDepart.lieu;
-          arriveePeage = pArrivee.lieu;
+          const routeCentres = await getRoute(coordsPeage, apiKey, false);
+          if (statutRapide !== 'payant' || statutPeageRoute(routeCentres) !== 'gratuit') {
+            routePourPeage = routeCentres;
+            c1Peage = pDepart.coord;
+            c2Peage = pArrivee.coord;
+            departPeage = pDepart.lieu;
+            arriveePeage = pArrivee.lieu;
+          }
         }
       } catch (e) {
         routePourPeage = routeRapide;
@@ -6906,10 +6953,11 @@ async function calculer() {
       : await getTolls(routePourPeage, c1Peage, c2Peage, departPeage, arriveePeage));
 
     const rapide = mkOption(routeRapide);
-    rapide.coutPeage = peage && typeof peage.cost === 'number' ? peage.cost : null;
-    rapide.peageDetails = (peage && peage.details) || null;
-    rapide.peageSource = (peage && peage.source) || null;
-    rapide.peageIncomplet = !!peage?.incomplete;
+    const tarifContredit = !peageA69 && statutRapide === 'payant' && !(peage?.cost > 0);
+    rapide.coutPeage = !tarifContredit && Number.isFinite(peage?.cost) ? peage.cost : null;
+    rapide.peageDetails = !tarifContredit ? peage?.details || null : null;
+    rapide.peageSource = !tarifContredit ? peage?.source || null : null;
+    rapide.peageIncomplet = tarifContredit || !!peage?.incomplete;
 
     // Lien Vinci de secours (pastille péages) : seulement quand le prix des
     // péages n'a pas pu être déterminé (jamais quand on sait déjà qu'il est
@@ -6929,23 +6977,17 @@ async function calculer() {
     if (waypoints) mapsBase += `&waypoints=${waypoints}`;
     rapide.mapsUrl = mapsBase;
 
-    // Assemblage. Comparaison honnête impossible si le prix des péages du
-    // rapide est inconnu : dans ce cas on n'affiche que le trajet rapide
-    // (comportement d'avant). Le zéro péage n'est gardé que s'il fait
-    // vraiment gagner de l'argent, et si son tracé diffère réellement.
-    // La fiche statique compare aussi les alternatives qui économisent peu ou coûtent plus cher.
-    // On conserve leurs mesures même quand le sélecteur interactif masque cette option.
-    const zero = routeZero ? mkOption(routeZero) : null;
+    // On n'étiquette « sans péage » qu'un tracé différent et vérifié.
+    const peageAlternativeA69 = calculerPeagesA69(routeZero, unit === 'kWh');
+    const zero = alternativeGratuiteDistincte(routeRapide, routeZero, peageAlternativeA69)
+      ? mkOption(routeZero) : null;
     rapide.alternativeSansPeage = zero;
     const options = { rapide };
     const totalRapide = rapide.coutA + (rapide.coutPeage || 0);
-    const peageAlternativeA69 = calculerPeagesA69(routeZero, unit === 'kWh');
-    if (typeof rapide.coutPeage === 'number' && rapide.coutPeage > 0 && routeZero
-      && (!peageAlternativeA69 || peageAlternativeA69.cost === 0)
-      && !memeTrace(routeZero, routeRapide)) {
+    if (zero && (rapide.coutPeage > 0 || tarifContredit)) {
       zero.coutPeage = 0;
       zero.mapsUrl = mapsBase + '&avoid=tolls';
-      if (zero.coutA < totalRapide - 0.5) options.zero = zero;
+      if (tarifContredit || zero.coutA < totalRapide - 0.5) options.zero = zero;
       else if (lieux.length === 2) {
         const advice = document.getElementById('legAdvice');
         advice.replaceChildren();

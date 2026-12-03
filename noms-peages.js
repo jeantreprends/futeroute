@@ -5,6 +5,9 @@
 // APRR : https://autorite-transports.fr/wp-content/uploads/2025/08/declaration-secteur-set_aprr_20250506.pdf
 // Les lignes absentes, ambiguës ou tronquées restent sans nom.
 const NOMS_GARES_PEAGE = Object.freeze({
+  // Tunnels Prado : codes constatés dans les tarifs Vinci sur les tracés réels.
+  "42002": "Marseille · Prado Carénage",
+  "42004": "Marseille · Prado Sud",
   "04101": "ARVEYRES",
   "04102": "LIBOURNE NORD",
   "04103": "COUTRAS",
