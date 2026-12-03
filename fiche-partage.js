@@ -23,12 +23,24 @@ const preparerFichePartage = (() => {
     return ressources;
   }
 
+  function adresseSurFiche(adresse) {
+    // La BAN fournit « numéro voie code postal ville », Photon sépare les lieux par des virgules.
+    const lieux = adresse.trim()
+      .replace(/\b\d{5}\b/g, ',')
+      .replace(/^\d+(?:\s*[-–/]\s*\d+)?(?:\s*(?:bis|ter|quater|[a-z]))?(?=[\s,]|$)[\s,]*/i, '')
+      .split(',').map(partie => partie.trim()).filter(Boolean);
+    const [voie = '', ville] = lieux;
+    const nom = voie.charAt(0).toLocaleUpperCase('fr') + voie.slice(1);
+    return ville && voie.localeCompare(ville, 'fr', { sensitivity: 'base' }) !== 0
+      ? nom + ', ' + ville : nom;
+  }
+
   function creerImage(o, logo) {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     ctx.font = titre;
     const mesure = texte => ctx.measureText(texte).width;
-    const depart = o.depart.trim(), arrivee = o.arrivee.trim();
+    const depart = adresseSurFiche(o.depart), arrivee = adresseSurFiche(o.arrivee);
     const titreCourt = mesure(depart) + 60 + mesure(arrivee) <= utile;
     // Une ligne par lieu au minimum pour les adresses qui ne tiennent pas côte à côte.
     function lignes(lieu) {
