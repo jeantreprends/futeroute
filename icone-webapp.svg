@@ -3,7 +3,7 @@
 
   <g transform="translate(250 256) scale(.91)">
     <path d="M -146,44 C -176,52 -196,42 -200,16 C -202,-2 -194,-14 -180,-16"
-          fill="none" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+          fill="none" stroke="#ffffff" stroke-width="13" stroke-linecap="round"/>
 
     <path d="M -150,60
              C -152,-6 -110,-52 -60,-70

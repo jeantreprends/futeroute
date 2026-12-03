@@ -101,7 +101,7 @@ footer a, .breadcrumb a { font-weight: 600; }
 .step, .feat { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
 .num { flex-shrink: 0; color: var(--lien); }
 .step, .feat, .adn p, details p { font-size: .9rem; }
-.feat + .feat, .step + .step { border-top: 1px solid var(--separateur); padding-top: 12px; }
+.feat + .feat, .step + .step, .adn-cols > p + p { border-top: 1px solid var(--separateur); padding-top: 12px; }
 .feat .ico { flex: none; }
 .feat p { color: var(--secondaire); margin-top: 3px; }
 .final { text-align: center; margin: 26px auto 0; max-width: 420px; }
@@ -172,6 +172,10 @@ thead { background: #eef5fc; color: var(--titre); }
   .hero-action { margin: 0; border-left: 1px solid var(--separateur); padding-left: 24px; }
   .steps, .adn-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .step + .step { padding-top: 0; border: 0; }
+  .step + .step, .adn-cols > p + p {
+    border-top: 0;
+    border-inline-start: 1px solid var(--separateur);
+    padding: 0 0 0 14px;
+  }
   .feat:nth-child(2) { border: 0; padding-top: 0; }
 }
