@@ -29,6 +29,13 @@
   letter-spacing: 0;
   text-transform: none;
 }
+#paramsCard > .section:first-child > .card-title {
+  min-height: 84px;
+  padding: 12px clamp(84px, 26%, 152px) 13px var(--panneau-marge);
+  border-bottom-width: 4px;
+  font-size: clamp(29px, 3.6vw, 40px);
+  background-size: auto 54px;
+}
 #paramsCard > .section-carburant {
   padding-top: calc(var(--panneau-marge) - 5px);
 }
