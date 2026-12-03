@@ -29,6 +29,9 @@
   letter-spacing: 0;
   text-transform: none;
 }
+#paramsCard > .section-carburant {
+  padding-top: calc(var(--panneau-marge) - 5px);
+}
 #paramsCard .section-carburant > .card-title,
 #sectionResultats .station-section-title {
   min-height: 44px;
