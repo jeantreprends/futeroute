@@ -75,8 +75,10 @@
 }
 #paramsCard .points-wrap::before {
   left: 3px;
+  box-sizing: border-box;
   width: 8px;
-  background: repeating-linear-gradient(to bottom, var(--panneau-jaune) 0 5px, transparent 5px 12px) center / 1.5px 100% no-repeat #bec3c8;
+  border-inline: 1px solid var(--panneau-marine);
+  background: repeating-linear-gradient(to bottom, white 0 5px, transparent 5px 12px) center / 1.5px 100% no-repeat #bec3c8;
 }
 #calcBtn, #stationSearchBtn, .decision .cta {
   background-color: var(--panneau-marine);
