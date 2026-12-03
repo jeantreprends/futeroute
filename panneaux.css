@@ -28,22 +28,45 @@
   letter-spacing: 0;
   text-transform: none;
 }
+#paramsCard > .section:first-child > .card-title {
+  background-image: url('./panneaux-seuls.svg');
+  background-position: right var(--panneau-marge) center;
+  background-size: auto 62px;
+}
 #paramsCard .section-carburant > .card-title,
 #sectionResultats .station-section-title {
   display: flex;
   align-items: center;
+  gap: 6px;
   min-height: 44px;
   margin-bottom: 12px;
-  padding-right: 84px;
   color: var(--panneau-marine);
-  background: url('./panneaux-voiture.svg') right center / 73px auto no-repeat;
   font: 800 29px/1.05 Panneaux, 'Arial Narrow', sans-serif;
   letter-spacing: 0;
 }
+#paramsCard .section-carburant > .card-title::after,
+#sectionResultats .station-section-title::after,
+#stationModeTitle::after {
+  content: '';
+  flex: none;
+  width: 30px;
+  height: 34px;
+  background: url('./panneaux-pompe.svg') left center / contain no-repeat;
+}
+#paramsCard .section-carburant > .card-title::after {
+  width: 54px;
+  background-image: url('./panneaux-voiture.svg');
+}
 #sectionResultats .station-section-title {
-  background-image: url('./panneaux-pompe.svg');
-  background-size: auto 43px;
   margin-bottom: 0;
+}
+#stationModeTitle {
+  gap: 6px;
+  padding-right: var(--panneau-marge);
+  background-image: none;
+}
+#stationModeTitle::after {
+  filter: drop-shadow(0 0 1px white);
 }
 #paramsCard .points-wrap::before {
   left: 4px;
@@ -68,9 +91,9 @@
   white-space: nowrap;
 }
 #modeStation .station-fields > .section-carburant {
-  padding: 14px 74px 14px 12px;
+  padding: 14px 12px;
   border-radius: 8px;
-  background: #e8f1fa url('./panneaux-pompe.svg') right 9px center / 51px auto no-repeat;
+  background: #e8f1fa;
 }
 .prix-trajet .prix-aller {
   display: grid;
@@ -93,11 +116,8 @@
   padding-left: 16px;
 }
 @media (max-width: 430px) {
-  #paramsCard > .section:first-child > .card-title,
   #sectionResultats > .card-title,
-  #stationModeTitle,
   .presentation .hero-txt h1 {background-size: 104px auto;}
   #stationModeTitle {font-size: 28px;}
-  #modeStation .station-fields > .section-carburant {padding-right: 54px; background-size: 38px auto;}
   .prix-trajet .prix-aller {background-size: 90px auto;}
 }
