@@ -60,20 +60,10 @@ footer a, .breadcrumb a { font-weight: 600; }
 .presentation :is(.hero, .final) { margin-top: clamp(32px, 5vw, 54px); }
 .presentation :is(.section, .adn) { margin-top: clamp(24px, 3.5vw, 38px); }
 .presentation :is(.section, .adn) > h2 {
-  position: relative;
-  border-top: 1px solid #adbdcd;
+  border-top: 3px solid var(--panneau-jaune);
   padding-top: clamp(16px, 2.2vw, 22px);
   color: var(--panneau-marine);
   font-size: clamp(1.3rem, 2.4vw, 1.55rem);
-}
-.presentation :is(.section, .adn) > h2::before {
-  content: '';
-  position: absolute;
-  top: -2px;
-  left: 0;
-  width: 40px;
-  height: 3px;
-  background: var(--panneau-jaune);
 }
 .presentation .hero-txt h1 {
   margin: 0 0 16px;
