@@ -56,6 +56,7 @@ footer {
 footer a, .breadcrumb a { font-weight: 600; }
 
 /* À propos : les sections partagent le fond de page et le même axe de lecture. */
+.presentation { --titre: var(--panneau-marine); --lien: var(--panneau-marine); }
 .presentation .entete.navigation-site { background: transparent; border: 0; border-radius: 0; padding-inline: 0; }
 .presentation :is(.hero, .final) { margin-top: clamp(32px, 5vw, 54px); }
 .presentation :is(.section, .adn) { margin-top: clamp(24px, 3.5vw, 38px); }
@@ -76,15 +77,11 @@ footer a, .breadcrumb a { font-weight: 600; }
 }
 .presentation .cta::after { content: ' →'; }
 
-.q { font-weight: 700; color: var(--titre); margin-bottom: 10px; }
-.hl-bleu { color: var(--bleu); }
-.hl-vert { color: #276b32; }
-.hl-orange { color: #865c18; }
+.q { font-weight: 500; margin-bottom: 10px; }
 .rep { margin: 14px 0 0; color: var(--secondaire); }
 .hero-action { margin-top: 18px; }
 .badges { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 10px; }
-.badge { color: #276b32; }
-.badge.bleu { color: var(--lien); }
+.badge { color: var(--secondaire); }
 .badge, .num { font-size: .78rem; font-weight: 650; }
 .steps + p { margin-top: 16px; }
 .steps, .feats, .adn-cols { display: grid; gap: 14px; }
@@ -92,7 +89,12 @@ footer a, .breadcrumb a { font-weight: 600; }
 .num { flex-shrink: 0; color: var(--lien); }
 .step, .feat, .adn p, details p { font-size: .9rem; }
 .feat + .feat, .step + .step, .adn-cols > p + p { border-top: 1px solid var(--separateur); padding-top: 12px; }
-.feat .ico { flex: none; }
+.feat .ico {
+  flex: none; align-self: flex-start; margin-top: 1px;
+  color: var(--panneau-marine); fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+}
+.mascotte-adn { vertical-align: -.1em; }
 .feat p { color: var(--secondaire); margin-top: 3px; }
 .final { text-align: center; margin: 26px auto 0; max-width: 420px; }
 .accroche { color: var(--titre); font-size: 1.125rem; font-weight: 700; margin-bottom: 12px; }
