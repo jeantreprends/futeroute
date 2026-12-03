@@ -22,23 +22,16 @@
   repli.replaceWith(menu);
 
   const liens = [...panneau.querySelectorAll('a')];
-  const chemin = location.pathname.replace(/index\.html$/, '');
-  function section() {
-    if (chemin === '/') return location.hash === '#station' ? '/#station' : '/#cout';
-    if (chemin === '/trajets/') return location.hash === '#carte' ? '/trajets/#carte' : '/trajets/';
-    if (chemin === '/trajets/comparatif-sans-peages.html') return chemin;
-    return chemin.startsWith('/trajets/') ? '/trajets/' : chemin;
-  }
-  const sections = liens.map(a => a.getAttribute('href'));
-  for (const a of liens) {
-    const url = new URL(a.href);
-    if (url.pathname === chemin) a.href = url.hash || (chemin === '/trajets/' ? '#liste' : url.pathname);
-  }
   function actualiser() {
-    liens.forEach((a, i) => {
-      if (sections[i] === section()) a.setAttribute('aria-current', chemin === '/trajets/' || !chemin.startsWith('/trajets/') || sections[i] === chemin ? 'page' : 'location');
-      else a.removeAttribute('aria-current');
-    });
+    // Les liens de l’aperçu sont relatifs à la branche affichée par RawGitHack.
+    const courante = new URL(location.href);
+    const fragment = courante.hash || (courante.pathname.endsWith('/index.html') ? '#cout' : '');
+    for (const lien of liens) {
+      const cible = new URL(lien.href);
+      const actif = cible.origin === courante.origin && cible.pathname === courante.pathname && cible.hash === fragment;
+      if (actif) lien.setAttribute('aria-current', 'page');
+      else lien.removeAttribute('aria-current');
+    }
   }
   bouton.addEventListener('click', () => {
     actualiser();

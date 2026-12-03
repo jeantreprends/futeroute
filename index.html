@@ -66,7 +66,6 @@
   <!-- Supabase : comptes (lien magique) + synchronisation des véhicules et
        trajets favoris. Configuration dans FUTEROUTE_SUPABASE plus bas ; si le
        CDN ne charge pas, le bouton compte reste simplement masqué. -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" crossorigin="" defer></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -1951,35 +1950,34 @@
     // présent sur les appareils qui l'avaient enregistré. Le mode « ajouter
     // à l'écran d'accueil » (iOS) ne dépend pas du service worker : il vient
     // du manifest + des balises apple-mobile-web-app ci-dessus.
-    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
-      navigator.serviceWorker.getRegistrations()
-        .then(regs => regs.forEach(r => r.unregister()))
-        .catch(() => {});
-    }
+
   </script>
-<link rel="stylesheet" href="/navigation.css?v=menu-2">
-<script defer src="/navigation.js?v=menu-2"></script>
+<link rel="stylesheet" href="./navigation.css?v=menu-2">
+<script defer src="./navigation.js?v=menu-2"></script>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="./panneaux.css">
 </head>
 <body>
 <div class="page">
 
   <div class="header navigation-site">
     <!-- Compte (Supabase) : bouton masqué tant que la config n'est pas renseignée -->
-    <button type="button" class="account-btn" id="accountBtn" style="display:none;" onclick="toggleAccountCard()" aria-label="Mon compte">👤<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4.5"/><path d="M3 22a9 9 0 0 1 18 0Z"/></svg></button>
+    <button type="button" class="account-btn" id="accountBtn" onclick="window.location.assign('https://futeroute.fr/')" aria-label="Mon compte sur futeroute.fr">👤<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4.5"/><path d="M3 22a9 9 0 0 1 18 0Z"/></svg></button>
     <h1>
-      <a href="/#cout" aria-label="Futéroute – calculateur">
+      <a href="#cout" aria-label="Futéroute – calculateur">
         <img class="logo-bandeau" src="futeroute-logo-bandeau.svg" width="1098" height="169" alt="Futéroute">
       </a>
     </h1>
     <details class="menu-site">
   <summary aria-label="Menu principal"><span aria-hidden="true"></span></summary>
   <nav aria-label="Navigation principale">
-    <a href="/#cout">Calculateur</a>
-    <a href="/#station">Station la moins chère</a>
-    <a href="/trajets/">Trajets les plus recherchés</a>
-    <a href="/trajets/#carte">Carte des trajets</a>
-    <a href="/trajets/comparatif-sans-peages.html">Comparatif sans péages</a>
-    <a href="/accueil.html">À propos</a>
+    <a href="#cout">Calculateur</a>
+    <a href="#station">Station la moins chère</a>
+    <a href="https://futeroute.fr/trajets/">Trajets les plus recherchés</a>
+    <a href="./trajets/paris-lyon.html">Fiche Paris → Lyon</a>
+    <a href="https://futeroute.fr/trajets/#carte">Carte des trajets</a>
+    <a href="https://futeroute.fr/trajets/comparatif-sans-peages.html">Comparatif sans péages</a>
+    <a href="./accueil.html">À propos</a>
   </nav>
 </details>
     <p class="tagline">Renseignez votre départ, votre destination et la consommation de votre véhicule. Futéroute vous indique où faire le plein au meilleur prix sur votre trajet, calcule votre budget carburant et péages, et vous indique si éviter les péages vaut le détour&nbsp;!</p>
@@ -2307,7 +2305,7 @@
       <p><strong>Péages</strong> : tarifs officiels des concessionnaires pour une voiture (classe 1), via Vinci Autoroutes (et ViaMichelin en secours). Quand aucun tarif n'est trouvé, on l'indique plutôt que d'inventer un chiffre.</p>
       <p><strong>Bornes électriques</strong> : base nationale IRVE (data.gouv.fr). Le prix de l'électricité est une estimation représentative d'une recharge publique rapide (route/autoroute) : la tarification réelle varie fortement selon la puissance de la borne et l'opérateur (de ~0,30 à ~0,85 €/kWh).</p>
       <p><strong>Limites</strong> : tous les montants sont des estimations. La consommation réelle dépend de la conduite, du chargement et de la météo ; le trafic n'est pas pris en compte dans les durées.</p>
-      <p><a href="/sources-et-methodes.html">Consulter les sources, les formules et un exemple de calcul</a></p>
+      <p><a href="https://futeroute.fr/sources-et-methodes.html">Consulter les sources, les formules et un exemple de calcul</a></p>
     </div>
   </div>
 
