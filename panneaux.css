@@ -28,40 +28,41 @@
   letter-spacing: 0;
   text-transform: none;
 }
-#paramsCard > .section:first-child > .card-title {
+#paramsCard > .section:first-child > .card-title,
+#sectionResultats > .card-title {
   background-image: url('./panneaux-seuls.svg');
   background-position: right var(--panneau-marge) center;
   background-size: auto 62px;
 }
 #paramsCard .section-carburant > .card-title,
 #sectionResultats .station-section-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
   min-height: 44px;
   margin-bottom: 12px;
   color: var(--panneau-marine);
   font: 800 29px/1.05 Panneaux, 'Arial Narrow', sans-serif;
   letter-spacing: 0;
 }
-#paramsCard .section-carburant > .card-title::after {
-  content: '';
-  flex: none;
-  width: 54px;
-  height: 34px;
-  background: url('./panneaux-voiture.svg') left center / contain no-repeat;
-}
+#paramsCard .section-carburant > .card-title,
 #sectionResultats .station-section-title,
 #stationModeTitle {
   display: block;
   align-content: center;
+  --illustration: url('./panneaux-pompe.svg');
+  --largeur-illustration: 28px;
 }
+#paramsCard .section-carburant > .card-title {
+  --illustration: url('./panneaux-voiture.svg');
+  --largeur-illustration: 54px;
+}
+#paramsCard .section-carburant > .card-title::after,
 #sectionResultats .station-section-title::after,
 #stationModeTitle::after {
-  /* L’espace insécable garde la pompe avec le dernier mot si le titre se replie. */
-  content: '\00a0';
-  padding-right: 28px;
-  background: url('./panneaux-pompe.svg') right center / 28px auto no-repeat;
+  /* L’illustration suit le dernier mot, même sur deux lignes. */
+  content: '\2060';
+  padding-inline-start: calc(16px + var(--largeur-illustration));
+  background: var(--illustration) right center / var(--largeur-illustration) auto no-repeat;
+  position: relative;
+  top: .075em;
 }
 #sectionResultats .station-section-title {
   margin-bottom: 0;
@@ -121,7 +122,6 @@
   padding-left: 16px;
 }
 @media (max-width: 430px) {
-  #sectionResultats > .card-title,
   .presentation .hero-txt h1 {background-size: 104px auto;}
   #stationModeTitle {font-size: 28px;}
   .prix-trajet .prix-aller {background-size: 90px auto;}
