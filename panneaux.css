@@ -74,9 +74,9 @@
   filter: drop-shadow(0 0 1px white);
 }
 #paramsCard .points-wrap::before {
-  left: 4px;
-  width: 6px;
-  background: repeating-linear-gradient(to bottom, var(--panneau-jaune) 0 5px, transparent 5px 12px) center / 1.5px 100% no-repeat var(--panneau-marine);
+  left: 3px;
+  width: 8px;
+  background: repeating-linear-gradient(to bottom, var(--panneau-jaune) 0 5px, transparent 5px 12px) center / 1.5px 100% no-repeat #bec3c8;
 }
 #calcBtn, #stationSearchBtn, .decision .cta {
   background-color: var(--panneau-marine);
