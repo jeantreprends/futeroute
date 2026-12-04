@@ -3515,6 +3515,7 @@ const CARB_FIELD = {
 // retient une moyenne représentative d'une recharge rapide de trajet.
 const PRIX_ELECTRIQUE_ESTIME = 0.55;
 let prixActuel = null;
+let chargementPrixCarburant;
 
 
 // Prix carburant personnalisé : le prix moyen reste visible, mais le calcul
@@ -3678,7 +3679,7 @@ function setCarburant(value, btn, keepScope) {
   document.querySelectorAll('#carbChoices .carb-choice').forEach(b => b.classList.toggle('active', b === btn));
   resetResultat(keepScope);
   majUnitePrixPerso();
-  chargerPrix();
+  chargementPrixCarburant = chargerPrix();
   majUniteConso(keepScope);
   majPastilles();
 }
@@ -4079,7 +4080,7 @@ const choixDuLien = Array.from(document.querySelectorAll('#carbChoices .carb-cho
 if (choixDuLien) {
   setCarburant(carburantDuLien, choixDuLien);
 } else {
-  chargerPrix();
+  chargementPrixCarburant = chargerPrix();
   majUniteConso();
 }
 
@@ -5896,7 +5897,7 @@ function chargerRechercheDepuisLien() {
   container.appendChild(makePointRow(from ? from.trim() : DEPART_FIXE));
   container.appendChild(makePointRow(to ? to.trim() : (q ? q.trim() : '')));
   refreshPoints();
-  if (from && to) autoCalculerDepuisLien();
+  if (from && to) autoCalculerDepuisLien(from.trim(), to.trim());
   // On nettoie les paramètres de l'URL (pas de ?q ou ?peage qui persiste
   // après un rafraîchissement), mais on préserve le hash : #station/#cout
   // sont des liens d'onglet partageables, et #access_token/#error sont le
@@ -5907,13 +5908,18 @@ function chargerRechercheDepuisLien() {
   }
 }
 
-// Lancé automatiquement quand la page arrive avec ?from=&to= (bouton "Recalculer
-// avec ma voiture" d'une page trajet SEO) : attend que le prix carburant soit
-// chargé (chargerPrix() est asynchrone) avant de calculer, sans quoi calculer()
-// échouerait sur prixActuel encore null.
-async function autoCalculerDepuisLien() {
-  for (let i = 0; i < 40 && !prixActuel; i++) await new Promise(r => setTimeout(r, 100));
-  if (prixActuel) calculer();
+// Le formulaire station et les fiches trajet lancent le même calcul. Attendre
+// la requête effective évite de perdre la recherche sur une connexion lente.
+async function autoCalculerDepuisLien(depart, arrivee) {
+  const chargementInitial = chargementPrixCarburant;
+  await chargementInitial;
+  const lieux = getPoints();
+  if (chargementInitial !== chargementPrixCarburant || lieux.length !== 2 ||
+      lieux[0] !== depart || lieux[1] !== arrivee) return;
+  const page = document.querySelector('.page');
+  if (page.classList.contains('station-mode') || page.classList.contains('has-results') ||
+      document.getElementById('calcBtn').disabled) return;
+  calculer();
 }
 
 chargerRechercheDepuisLien();
