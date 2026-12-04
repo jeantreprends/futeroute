@@ -538,6 +538,7 @@ function publierPages(reussis, publiables, racine = ROOT, dateMaj = dateReleve()
   fs.writeFileSync(path.join(outDir, PAGE_COMPARATIF), renderComparatif(reussis, dateMaj));
 
   const urls = publiables.map(t => `${SITE_URL}/trajets/${t.slug}.html`);
+  urls.push(`${SITE_URL}/comparateur-trajets-voiture/`, `${SITE_URL}/station-moins-chere-sur-mon-trajet/`);
   urls.push(`${SITE_URL}/accueil.html`, `${SITE_URL}/sources-et-methodes.html`, `${SITE_URL}/trajets/`, `${SITE_URL}/trajets/${PAGE_COMPARATIF}`);
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

@@ -104,7 +104,11 @@ test('la publication relie le comparatif aux fiches recalculées et garde les an
   const classement = lire('comparatif-sans-peages');
   assert.match(classement, /href=".\/lyon-annecy\.html"/);
   assert.doesNotMatch(classement, /nice-cannes\.html/);
-  assert.match(fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8'), /https:\/\/futeroute\.fr\/trajets\/comparatif-sans-peages\.html/);
+  const sitemap = fs.readFileSync(path.join(dir, 'sitemap.xml'), 'utf8');
+  for (const slug of ['comparateur-trajets-voiture', 'station-moins-chere-sur-mon-trajet']) {
+    assert.ok(sitemap.includes(`<loc>https://futeroute.fr/${slug}/</loc>`));
+  }
+  assert.match(sitemap, /https:\/\/futeroute\.fr\/trajets\/comparatif-sans-peages\.html/);
 });
 
 test('le recalcul de Lyon–Genève reprend le point suisse utilisé par la fiche', () => {

@@ -146,6 +146,19 @@ thead { background: #eef5fc; color: var(--titre); }
   .classement th:first-child { width: 32%; }
 }
 .card .cta { margin-top: 16px; }
+.recherche-itineraire {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+  gap: 12px; align-items: end; margin-top: 16px;
+}
+.recherche-itineraire label { display: block; margin-bottom: 4px; font-size: .9rem; font-weight: 650; }
+.recherche-itineraire :is(input, select) {
+  min-width: 0; width: 100%; min-height: 44px; padding: 8px;
+  color: var(--titre); background: white; border: 1px solid #99aaba;
+  border-radius: var(--rayon-commande); font: 1rem 'Segoe UI', Arial, sans-serif;
+}
+.recherche-itineraire .cta {
+  min-height: 44px; margin: 0; border: 0; font: inherit; font-weight: 700; cursor: pointer;
+}
 .src-note { margin-top: 12px; }
 .related, .annuaire {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));

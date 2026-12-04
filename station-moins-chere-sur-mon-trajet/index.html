@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trouver la station la moins chère sur mon trajet | Futéroute</title>
+  <meta name="description" content="Entrez votre trajet et votre carburant pour chercher une station sur la route. Comparez le prix au litre, la date du relevé et le coût du détour.">
+  <link rel="canonical" href="https://futeroute.fr/station-moins-chere-sur-mon-trajet/">
+  <link rel="icon" href="/favicon-rat.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/pages.css">
+  <link rel="stylesheet" href="/navigation.css?v=menu-2">
+  <script defer src="/navigation.js?v=menu-2"></script>
+</head>
+<body>
+<div class="page">
+<header class="entete navigation-site">
+  <a class="marque" href="/" aria-label="Futéroute – calculateur"><img class="logo-bandeau" src="/futeroute-logo-bandeau.svg" width="1098" height="169" alt="Futéroute"></a>
+  <details class="menu-site">
+  <summary aria-label="Menu principal"><span aria-hidden="true"></span></summary>
+  <nav aria-label="Navigation principale">
+    <a href="/#cout">Calculateur</a>
+    <a href="/#station">Station la moins chère</a>
+    <a href="/trajets/">Trajets les plus recherchés</a>
+    <a href="/trajets/#carte">Carte des trajets</a>
+    <a href="/trajets/comparatif-sans-peages.html">Comparatif sans péages</a>
+    <a href="/accueil.html">À propos</a>
+  </nav>
+</details>
+</header>
+<main>
+<h1>Où trouver la station la moins chère sur mon trajet ?</h1>
+  <section class="card lecture">
+    <h2>Chercher une station sur votre itinéraire</h2>
+    <p>Futéroute est une appli web gratuite qui cherche le prix au litre le plus bas parmi les stations proches de votre parcours en France. Entrez vos villes et votre carburant, puis consultez <strong>Où faire le plein → Sur le trajet</strong> dans les résultats. Sur téléphone, la recherche fonctionne directement dans le navigateur, sans compte. Vous pouvez aussi ajouter Futéroute à votre écran d’accueil.</p>
+    <form class="recherche-itineraire" action="/" method="get">
+      <div><label for="depart">Ville de départ</label><input id="depart" name="from" required placeholder="Ex. Nantes"></div>
+      <div><label for="arrivee">Ville d’arrivée</label><input id="arrivee" name="to" required placeholder="Ex. Rennes"></div>
+      <div><label for="carburant-guide">Carburant</label><select id="carburant-guide" name="carburant">
+        <option value="sp95">SP95-E10</option><option value="gazole">Gazole</option><option value="sp98">SP98</option><option value="e85">E85</option><option value="gplc">GPL</option>
+      </select></div>
+      <button class="cta" type="submit">Chercher sur mon trajet</button>
+    </form>
+    <p>Vous faites le plein avant de partir ? <a href="/#station">Chercher autour de ma position ou d’une adresse</a>.</p>
+  </section>
+  <section class="card lecture" id="detour">
+    <h2>Un détour de 8 km vaut-il le coup pour 10 centimes de moins par litre ?</h2>
+    <p>Pour 40 litres, oui dans cet exemple. À 1,65 €/L au lieu de 1,75 €/L, vous gagnez 4 € à la pompe. Faire <strong>8 km de plus au total</strong> avec une voiture à 6,5 L/100 km consomme 0,52 L. À 1,65 €/L, le détour coûte environ 0,86 €. Il vous reste <strong>3,14 € d’économie</strong>, avant un éventuel péage et sans valoriser votre temps.</p>
+    <p>Pour un appoint de 5 litres, le même détour vous coûte au contraire 0,36 € de plus. Avec ces hypothèses, il faut acheter environ 8,6 litres pour couvrir les kilomètres supplémentaires. Pour refaire le calcul, multipliez les litres achetés par l’écart de prix au litre, puis soustrayez le carburant consommé pendant le détour.</p>
+  </section>
+  <section class="card lecture">
+    <h2>Quelles stations et quels prix sont comparés ?</h2>
+    <p><strong>Le tracé.</strong> Pour un départ et une arrivée, Futéroute cherche les stations à environ 6 km maximum à vol d’oiseau des points du tracé sélectionné. Une station peut sembler toute proche sur la carte alors que la prochaine sortie d’autoroute est loin. Vérifiez les kilomètres supplémentaires par la route avant de choisir. Pour un parcours avec étapes, utilisez « Voir tronçon par tronçon ».</p>
+    <p><strong>Le prix.</strong> Les tarifs sont ceux que les stations déclarent pour votre carburant. Futéroute écarte les relevés datés de 10 jours ou plus. Un prix sans date exploitable peut figurer dans les résultats. Le prix à la pompe peut avoir changé depuis le relevé. <a href="https://data.economie.gouv.fr/explore/dataset/prix-des-carburants-en-france-flux-instantane-v2/">Consulter les données du ministère de l’Économie</a>.</p>
+    <p><strong>L’autonomie.</strong> Si vous activez « Optimiser mes pleins sur ce trajet », la contenance du réservoir et son niveau au départ servent à chercher où vous arrêter avant de manquer de carburant. La comparaison des prix au litre concerne les carburants vendus en station. Les tarifs des bornes électriques varient selon l’opérateur et l’abonnement.</p>
+    <p><a href="/comparateur-trajets-voiture/">Comparer aussi le budget des itinéraires avec ou sans péages</a></p>
+  </section>
+</main>
+<footer><a href="/accueil.html">À propos</a> · <a href="/sources-et-methodes.html">Sources et méthodes</a></footer>
+</div>
+</body>
+</html>

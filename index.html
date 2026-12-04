@@ -12,22 +12,24 @@
        pincement à deux doigts fonctionner. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Optimiser son budget trajet – carburant et péages | Futéroute</title>
-  <meta name="description" content="Trouvez la station la moins chère sur votre route. Comparez le coût total et le temps de trajet avec ou sans péages pour voir si le détour vaut le coup.">
+  <meta name="description" content="Comparez les trajets en voiture avec et sans péages, estimez votre budget carburant et trouvez la station la moins chère sur votre itinéraire en France.">
   <link rel="canonical" href="https://futeroute.fr/">
   <!-- Aperçu de partage (og/Twitter) : logo Futéroute (URL absolue obligatoire). -->
   <meta property="og:title" content="Optimiser son budget trajet – carburant et péages | Futéroute">
-  <meta property="og:description" content="Trouvez la station la moins chère sur votre route. Comparez le coût total et le temps de trajet avec ou sans péages pour voir si le détour vaut le coup.">
+  <meta property="og:description" content="Comparez les trajets en voiture avec et sans péages, estimez votre budget carburant et trouvez la station la moins chère sur votre itinéraire en France.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://futeroute.fr/">
   <meta property="og:image" content="https://futeroute.fr/logo%20trajet%20rat.png">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="Optimiser son budget trajet – carburant et péages | Futéroute">
-  <meta name="twitter:description" content="Trouvez la station la moins chère sur votre route. Comparez le coût total et le temps de trajet avec ou sans péages pour voir si le détour vaut le coup.">
+  <meta name="twitter:description" content="Comparez les trajets en voiture avec et sans péages, estimez votre budget carburant et trouvez la station la moins chère sur votre itinéraire en France.">
   <meta name="twitter:image" content="https://futeroute.fr/logo%20trajet%20rat.png">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
+    "@id": "https://futeroute.fr/#application",
+    "inLanguage": "fr",
     "name": "Futéroute",
     "url": "https://futeroute.fr/",
     "applicationCategory": "TravelApplication",
@@ -1259,6 +1261,14 @@
     .cost-chip-src { margin-top: 4px; text-align: left; }
 
     /* Pied de page : lien discret vers les sources et la méthode. */
+    .guides-trajet {
+      margin-top: 24px; padding-top: 16px; border-top: 1px solid #d5dfe8;
+      color: #344d65; font-size: .9rem; line-height: 1.55;
+    }
+    .guides-trajet h2 { font-size: 1rem; margin-bottom: 5px; }
+    .guides-trajet a { color: #205e96; text-underline-offset: 3px; }
+    .guides-trajet li { list-style: none; margin-block: 4px; }
+    .page.has-results .guides-trajet { grid-column: 1 / -1; grid-row: 7; }
     .page-footer { text-align: center; margin: 26px 0 6px; }
     .page-footer button, .page-footer a {
       background: none; border: none; padding: 4px 8px; cursor: pointer;
@@ -2312,6 +2322,14 @@
     </div>
     <div class="cheapest-note" id="cheapestNoteStation" style="display:none;"></div>
   </div>
+
+  <section class="guides-trajet" aria-labelledby="titre-guides">
+    <h2 id="titre-guides">Préparer son budget trajet</h2>
+    <ul>
+      <li><a href="/comparateur-trajets-voiture/">Quel comparateur de trajets voiture choisir selon son budget ?</a></li>
+      <li><a href="/station-moins-chere-sur-mon-trajet/">Comment trouver la station la moins chère sur mon trajet ?</a></li>
+    </ul>
+  </section>
 
   <!-- Transparence : d'où viennent les chiffres, et leurs limites. -->
   <div class="page-footer">
@@ -4054,8 +4072,16 @@ async function chargerPrix() {
     document.getElementById('prixAffiche').textContent = 'Erreur réseau';
   }
 }
-chargerPrix();
-majUniteConso();
+// Une recherche lancée depuis la page des stations transmet le carburant choisi.
+const carburantDuLien = new URLSearchParams(location.search).get('carburant');
+const choixDuLien = Array.from(document.querySelectorAll('#carbChoices .carb-choice'))
+  .find(bouton => bouton.dataset.value === carburantDuLien);
+if (choixDuLien) {
+  setCarburant(carburantDuLien, choixDuLien);
+} else {
+  chargerPrix();
+  majUniteConso();
+}
 
 // Distance à vol d'oiseau (km), pour situer la station la moins chère trouvée.
 function distKm(lat1, lon1, lat2, lon2) {
@@ -4972,7 +4998,7 @@ async function fetchStationSurTrajet(polyline5, type, fenetreKm, admissible) {
       const f = rec.fields || {};
       const prix = parseFloat(f[field]);
       if (isNaN(prix) || prix <= 0) continue;
-      // Écarte les prix trop vieux (relevé de 2 semaines ou plus) : on
+      // Écarte les prix trop vieux selon PRIX_STATION_MAX_AGE_JOURS : on
       // cherchera la station récente suivante.
       const maj = f[field.replace('_prix', '_maj')] || null;
       if (releveTropVieux(maj)) continue;
@@ -5302,7 +5328,7 @@ async function rechercherStationSurTrajet() {
   } else if (!noteAutonomie) {
     const empty = document.createElement('div');
     empty.className = 'cheapest-empty';
-    empty.textContent = 'Aucune station trouvée à moins de ~5 min de la route.';
+    empty.textContent = 'Aucun prix trouvé pour ce carburant à environ ' + RAYON_TRAJET_KM + ' km ou moins du tracé.';
     note.appendChild(empty);
   }
   applyStationTabVisibility();
