@@ -10,10 +10,6 @@
     border: 0;
     border-radius: 0;
   }
-  .header.navigation-site h1 > a {
-    /* Le F débute à 27/1098 de la largeur du SVG, le R à environ 1 px du paragraphe. */
-    transform: translateX(calc(1px - 2.46%));
-  }
 }
 .navigation-site .marque,.navigation-site h1:first-of-type {width:min(210px,60%);display:block;flex:none;margin:0 auto 0 0}
 .navigation-site .logo-bandeau {display:block;width:100%;height:auto}

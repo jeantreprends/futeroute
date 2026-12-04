@@ -1966,7 +1966,7 @@
         .catch(() => {});
     }
   </script>
-<link rel="stylesheet" href="/navigation.css?v=menu-2">
+<link rel="stylesheet" href="/navigation.css?v=intro-mobile-2">
 <link rel="stylesheet" href="/panneaux.css">
 <script defer src="/navigation.js?v=menu-2"></script>
 </head>
@@ -1978,7 +1978,10 @@
     <button type="button" class="account-btn" id="accountBtn" style="display:none;" onclick="toggleAccountCard()" aria-label="Mon compte">👤<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7" r="4.5"/><path d="M3 22a9 9 0 0 1 18 0Z"/></svg></button>
     <h1>
       <a href="/#cout" aria-label="Futéroute – calculateur">
-        <img class="logo-bandeau" src="futeroute-logo-bandeau.svg" width="1098" height="169" alt="Futéroute">
+        <picture>
+          <source media="(max-width: 768px)" srcset="futeroute-logo-bandeau.svg?v=2#intro-mobile">
+          <img class="logo-bandeau" src="futeroute-logo-bandeau.svg" width="1098" height="169" alt="Futéroute">
+        </picture>
       </a>
     </h1>
     <details class="menu-site">
