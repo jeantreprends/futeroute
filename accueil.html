@@ -56,6 +56,7 @@
   </script>
   <link rel="stylesheet" href="/pages.css">
 <link rel="stylesheet" href="/navigation.css?v=menu-2">
+<link rel="stylesheet" href="/apropos-lecture.css">
 <script defer src="/navigation.js?v=menu-2"></script>
 </head>
 <body class="presentation">
@@ -76,6 +77,7 @@
 </details>
 </header>
 
+    <main>
     <div class="hero">
       <div class="hero-txt">
         <h1>À propos de Futéroute</h1>
@@ -97,23 +99,23 @@
 
     <div class="section">
       <h2>Comment ça marche</h2>
-      <div class="steps">
-        <div class="step"><span class="num">1</span><div><b>Entrez votre trajet</b> : départ, arrivée, étapes éventuelles - et votre consommation (ou choisissez un véhicule enregistré).</div></div>
-        <div class="step"><span class="num">2</span><div><b>On calcule tout</b> : carburant au prix moyen du jour, péages au tarif officiel, avec et sans autoroute.</div></div>
-        <div class="step"><span class="num">3</span><div><b>Vous partez informé</b> : le vrai budget, le verdict péages, et la station la moins chère sur votre route.</div></div>
-      </div>
+      <ol class="steps">
+        <li class="step"><span aria-hidden="true" class="num">1</span><div><b>Entrez votre trajet</b> : départ, arrivée, étapes éventuelles - et votre consommation (ou choisissez un véhicule enregistré).</div></li>
+        <li class="step"><span aria-hidden="true" class="num">2</span><div><b>On calcule tout</b> : carburant au prix moyen du jour, péages au tarif officiel, avec et sans autoroute.</div></li>
+        <li class="step"><span aria-hidden="true" class="num">3</span><div><b>Vous partez informé</b> : le vrai budget, le verdict péages, et la station la moins chère sur votre route.</div></li>
+      </ol>
       <p><a href="/sources-et-methodes.html">Comment Futéroute estime le carburant, les péages et le coût du détour</a></p>
     </div>
 
     <div class="section">
       <h2>Ce que vous obtenez</h2>
       <div class="feats">
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.5m11 0h.5"/></svg><div><b>Le coût réel, pas une estimation vague</b><p>Prix moyen du carburant mis à jour chaque jour (données publiques data.gouv.fr), tarifs officiels des péages, votre consommation réelle. Le budget affiché est celui que vous paierez à l'arrivée.</p></div></div>
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3 3 21m13-18 5 18M12 4v3m0 4v3m0 4v3"/></svg><div><b>Éviter les péages : on tranche pour vous</b><p>Les deux itinéraires sont comparés automatiquement. On ne vous laisse pas avec deux chiffres côte à côte : on vous dit si l'économie vaut le temps passé en plus sur la route.</p></div></div>
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21h11M5 21V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v16M5 10h7m0 3h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6l-4-5"/></svg><div><b>La station la moins chère, sur votre route</b><p>Pas celle à 20 km de l'autoroute : celle qui est vraiment sur votre itinéraire. Et pour les longs trajets à étapes, le détail tronçon par tronçon.</p></div></div>
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 18a9 9 0 1 1 15.6 0zM12 14l4-5M6.5 12l1 .5M12 6v1.5"/><circle cx="12" cy="14" r="1.2"/></svg><div><b>Faites le plein au bon moment</b><p>Indiquez la taille de votre réservoir et votre niveau au départ : on vous dit où vous arrêter quand la jauge approchera de la réserve - à la station la moins chère de cette zone.</p></div></div>
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3v5m8-5v5M5 8h14m-12 0v4a5 5 0 0 0 10 0V8m-5 9v4"/></svg><div><b>Électrique aussi</b><p>Bornes de recharge rapides sur le trajet (base nationale IRVE) et estimation réaliste du coût d'une recharge publique sur autoroute.</p></div></div>
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.5 1 6.3-5.6-3-5.6 3 1-6.3-4.5-4.5 6.3-.9z"/></svg><div><b>Vos véhicules et trajets favoris</b><p>Enregistrez vos véhicules (carburant, consommation) et vos trajets habituels : ils restent sur votre appareil. Et si vous voulez les retrouver partout, une synchronisation optionnelle existe : par simple code e-mail, sans mot de passe.</p></div></div>
+        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.5m11 0h.5"/></svg><div><h3>Le coût réel, pas une estimation vague</h3><p>Prix moyen du carburant mis à jour chaque jour (données publiques data.gouv.fr), tarifs officiels des péages, votre consommation réelle. Le budget affiché est celui que vous paierez à l'arrivée.</p></div></div>
+        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3 3 21m13-18 5 18M12 4v3m0 4v3m0 4v3"/></svg><div><h3>Éviter les péages : on tranche pour vous</h3><p>Les deux itinéraires sont comparés automatiquement. On ne vous laisse pas avec deux chiffres côte à côte : on vous dit si l'économie vaut le temps passé en plus sur la route.</p></div></div>
+        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21h11M5 21V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v16M5 10h7m0 3h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6l-4-5"/></svg><div><h3>La station la moins chère, sur votre route</h3><p>Pas celle à 20 km de l'autoroute : celle qui est vraiment sur votre itinéraire. Et pour les longs trajets à étapes, le détail tronçon par tronçon.</p></div></div>
+        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 18a9 9 0 1 1 15.6 0zM12 14l4-5M6.5 12l1 .5M12 6v1.5"/><circle cx="12" cy="14" r="1.2"/></svg><div><h3>Faites le plein au bon moment</h3><p>Indiquez la taille de votre réservoir et votre niveau au départ : on vous dit où vous arrêter quand la jauge approchera de la réserve - à la station la moins chère de cette zone.</p></div></div>
+        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3v5m8-5v5M5 8h14m-12 0v4a5 5 0 0 0 10 0V8m-5 9v4"/></svg><div><h3>Électrique aussi</h3><p>Bornes de recharge rapides sur le trajet (base nationale IRVE) et estimation réaliste du coût d'une recharge publique sur autoroute.</p></div></div>
+        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.5 1 6.3-5.6-3-5.6 3 1-6.3-4.5-4.5 6.3-.9z"/></svg><div><h3>Vos véhicules et trajets favoris</h3><p>Enregistrez vos véhicules (carburant, consommation) et vos trajets habituels : ils restent sur votre appareil. Et si vous voulez les retrouver partout, une synchronisation optionnelle existe : par simple code e-mail, sans mot de passe.</p></div></div>
       </div>
     </div>
 
@@ -156,6 +158,8 @@
       <p class="accroche titre">Prêt à connaître le vrai prix de votre trajet&nbsp;?</p>
       <a class="cta" href="./">Calculer mon trajet</a>
     </div>
+
+    </main>
 
     <footer>
       <a href="/accueil.html">À propos</a> · <a href="/#sourcesCard">Sources et méthodes</a><br>

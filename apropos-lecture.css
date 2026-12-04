@@ -1,0 +1,76 @@
+/* Une seule colonne de lecture, du titre à la dernière question. */
+.presentation {
+  background: #fff;
+  color: #304050;
+  font-size: 1.0625rem;
+  line-height: 1.62;
+}
+.presentation .page {
+  max-width: 46rem;
+  padding: clamp(12px, 2.5vw, 26px) clamp(20px, 5vw, 40px) 28px;
+}
+.presentation .entete.navigation-site { margin: 0; min-height: 46px; padding-block: 0; }
+.presentation .hero {
+  display: block;
+  margin-top: clamp(30px, 5.5vw, 60px);
+}
+.presentation .hero-txt h1 {
+  display: block;
+  min-height: 0;
+  margin: 0 0 clamp(20px, 3vw, 28px);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+  color: var(--panneau-marine);
+  font-size: clamp(2.5rem, 6vw, 3.75rem);
+  line-height: 1.04;
+}
+.presentation .q {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.8vw, 1.35rem);
+  line-height: 1.45;
+  letter-spacing: -.012em;
+}
+.presentation .q + .q { margin-top: .32rem; }
+.presentation .rep { margin-top: 1.1rem; color: inherit; }
+.presentation .hero-action { margin: 1rem 0 0; padding: 0; border: 0; }
+.presentation .badges { gap: .22rem 1rem; margin-bottom: .45rem; }
+.presentation .badge { font-size: .865rem; }
+.presentation :is(.section, .adn, .final) { margin-top: clamp(28px, 5vw, 48px); }
+.presentation :is(.section, .adn) > h2 {
+  margin: 0 0 1.05rem;
+  border-top: 3px solid var(--panneau-jaune);
+  padding-top: clamp(14px, 2.5vw, 22px);
+  font: 800 clamp(1.8rem, 3.9vw, 2.35rem)/1.12 Panneaux, 'Arial Narrow', sans-serif;
+  letter-spacing: -.01em;
+}
+.presentation :is(.steps, .feats, .adn-cols) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.presentation .steps { padding: 0; margin: 0; list-style: none; }
+.presentation .step, .presentation .feat {
+  display: grid;
+  grid-template-columns: 1.3rem minmax(0, 1fr);
+  align-items: start;
+  gap: .7rem;
+  font-size: 1rem;
+}
+.presentation .num {
+  font: 800 1.25rem/1.3 Panneaux, 'Arial Narrow', sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.presentation .steps + p { font-size: .95rem; }
+.presentation .feats { gap: 1.3rem; }
+.presentation :is(.feat + .feat, .step + .step, .adn-cols > p + p) { padding: 0; border: 0; }
+.presentation .feat .ico { width: 1.2rem; height: 1.2rem; margin-top: .14rem; }
+.presentation .feat h3 { font: 700 1.075rem/1.4 'Segoe UI', Arial, sans-serif; letter-spacing: -.012em; }
+.presentation .feat p { color: inherit; margin-top: .15rem; }
+.presentation .adn p, .presentation .faq details p { font-size: 1rem; }
+.presentation .faq summary { min-height: 48px; font-size: 1rem; }
+.presentation .faq details p { color: inherit; }
+.presentation .final { max-width: none; margin-inline: 0; text-align: left; }
+.presentation .final .accroche { margin-bottom: .35rem; }
+.presentation footer { text-align: left; }
