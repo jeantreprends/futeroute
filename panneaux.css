@@ -122,10 +122,11 @@
 }
 
 .partage-choix:not([hidden]) {
-  display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin: 0 0 10px;
+  display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin: 0 0 6px;
 }
 .partage-choix button {
-  padding: 8px 12px; border: 1px solid #bdcfe1; border-radius: 6px;
-  background: white; color: #205e96; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+  min-height: 32px; padding: 4px 6px; border: 0; border-radius: 3px;
+  background: transparent; color: #52677a; font-family: inherit; font-size: 13px;
+  font-weight: 500; text-underline-offset: 3px; cursor: pointer;
 }
-.partage-choix button:hover { background: #eef5fc; }
+.partage-choix button:is(:hover, :focus-visible) { color: #205e96; text-decoration: underline; }
