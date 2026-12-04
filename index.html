@@ -2472,14 +2472,14 @@ function fetchGeoJson(url, timeoutMs) {
     .finally(() => clearTimeout(t));
 }
 
-async function searchPlaces(q, limit) {
+async function searchPlaces(q, limit, { delaiAdresse = 3500, delaiPhoton = 1500 } = {}) {
   // La BAN (adresses françaises) est prioritaire et rapide : on lui laisse un
   // peu plus de marge. Photon (POI + étranger) est plafonné plus court car
   // c'est lui qui traîne : s'il dépasse, on affiche les résultats BAN sans
   // l'attendre (la France, cas principal, reste parfaitement couverte).
   const [banRes, photonRes] = await Promise.all([
-    fetchGeoJson(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q)}&limit=${limit}&autocomplete=1`, 3500),
-    fetchGeoJson(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}&lang=fr`, 1500),
+    fetchGeoJson(`https://data.geopf.fr/geocodage/search?index=address&q=${encodeURIComponent(q)}&limit=${limit}&autocomplete=1`, delaiAdresse),
+    fetchGeoJson(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}&lang=fr`, delaiPhoton),
   ]);
   let banFeatures = banRes.features || [];
   // Saisie sans numéro = on cherche vraisemblablement une ville/un lieu, pas
@@ -5940,7 +5940,8 @@ function parseGPS(texte) {
 async function geocode(lieu) {
   const gps = parseGPS(lieu);
   if (gps) return gps;
-  const results = await searchPlaces(lieu, 5);
+  // Un trajet validé peut attendre une réponse plus longtemps que les suggestions de saisie.
+  const results = await searchPlaces(lieu, 5, { delaiAdresse: 15000, delaiPhoton: 8000 });
   if (!results.length) throw new Error('Adresse introuvable en Europe : "' + lieu + '"');
   // Un libellé choisi dans les suggestions (POI, adresse…) doit être géocodé
   // sur LUI-MÊME : la correspondance exacte prime sur le premier résultat,
