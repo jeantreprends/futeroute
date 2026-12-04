@@ -2,6 +2,16 @@
 const preparerFichePartage = (() => {
   const bouton = document.getElementById('partagerFiche');
   const etat = document.getElementById('etatPartage');
+  const choix = document.createElement('div');
+  choix.className = 'partage-choix';
+  choix.id = 'choixPartage';
+  choix.hidden = true;
+  choix.setAttribute('role', 'group');
+  choix.setAttribute('aria-label', 'Partager la fiche de résultats');
+  choix.innerHTML = '<button type="button" id="copierFiche">Copier l’image</button>' +
+    '<button type="button" id="telechargerFiche">Télécharger l’image</button>';
+  etat.before(choix);
+  const ordinateur = window.matchMedia('(hover: hover) and (pointer: fine)');
   const largeur = 432, marge = 24, utile = largeur - 2 * marge;
   const marine = '#02236e', gris = '#435a79', bleu = '#1968bc';
   const titre = '800 44px FicheBarlow, Arial, sans-serif';
@@ -138,6 +148,7 @@ const preparerFichePartage = (() => {
   }
 
   async function preparer(option) {
+    fermerChoix();
     optionActive = option;
     fichier = null;
     bouton.disabled = true;
@@ -154,20 +165,7 @@ const preparerFichePartage = (() => {
     }
   }
 
-  // Sur iPhone, le partage doit démarrer directement au clic, avec le PNG déjà disponible.
-  bouton.addEventListener('click', async () => {
-    if (!fichier) { if (optionActive) await preparer(optionActive); return; }
-    const image = fichier;
-    const donnees = { files: [image] };
-    etat.textContent = '';
-    try {
-      if (navigator.share && navigator.canShare?.(donnees)) {
-        await navigator.share(donnees);
-        return;
-      }
-    } catch (erreur) {
-      if (erreur.name === 'AbortError' || erreur.name === 'InvalidStateError') return;
-    }
+  function telecharger(image) {
     const url = URL.createObjectURL(image);
     const lien = document.createElement('a');
     lien.href = url;
@@ -177,6 +175,70 @@ const preparerFichePartage = (() => {
     lien.remove();
     setTimeout(() => URL.revokeObjectURL(url), 60000);
     etat.textContent = 'Téléchargement de la fiche lancé.';
+  }
+
+  function fermerChoix() {
+    choix.hidden = true;
+    if (ordinateur.matches) {
+      bouton.setAttribute('aria-controls', choix.id);
+      bouton.setAttribute('aria-expanded', 'false');
+    } else {
+      bouton.removeAttribute('aria-controls');
+      bouton.removeAttribute('aria-expanded');
+    }
+  }
+
+  function terminerChoix() {
+    fermerChoix();
+    bouton.focus({ preventScroll: true });
+  }
+
+  fermerChoix();
+  ordinateur.addEventListener('change', fermerChoix);
+  choix.querySelector('#copierFiche').addEventListener('click', async () => {
+    const image = fichier;
+    if (!image) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': image })]);
+      if (fichier !== image) return;
+      terminerChoix();
+      etat.textContent = 'Image copiée dans le presse-papiers.';
+    } catch {
+      if (fichier === image) etat.textContent = 'Copie impossible dans ce navigateur. Vous pouvez télécharger l’image.';
+    }
+  });
+  choix.querySelector('#telechargerFiche').addEventListener('click', () => {
+    if (fichier) telecharger(fichier);
+    terminerChoix();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !choix.hidden) terminerChoix();
+  });
+  document.addEventListener('click', e => {
+    if (!choix.hidden && !choix.contains(e.target) && !bouton.contains(e.target)) fermerChoix();
+  });
+
+  // Sur iPhone, le partage doit démarrer directement au clic, avec le PNG déjà disponible.
+  bouton.addEventListener('click', async () => {
+    if (!fichier) { if (optionActive) await preparer(optionActive); return; }
+    const image = fichier;
+    const donnees = { files: [image] };
+    etat.textContent = '';
+    if (ordinateur.matches) {
+      choix.hidden = !choix.hidden;
+      bouton.setAttribute('aria-expanded', String(!choix.hidden));
+      if (!choix.hidden) choix.querySelector('button').focus({ preventScroll: true });
+      return;
+    }
+    try {
+      if (navigator.share && navigator.canShare?.(donnees)) {
+        await navigator.share(donnees);
+        return;
+      }
+    } catch (erreur) {
+      if (erreur.name === 'AbortError' || erreur.name === 'InvalidStateError') return;
+    }
+    telecharger(image);
   });
   return preparer;
 })();

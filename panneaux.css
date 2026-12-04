@@ -120,3 +120,12 @@
 @media (max-width: 430px) {
   #stationModeTitle {font-size: 25px;}
 }
+
+.partage-choix:not([hidden]) {
+  display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; margin: 0 0 10px;
+}
+.partage-choix button {
+  padding: 8px 12px; border: 1px solid #bdcfe1; border-radius: 6px;
+  background: white; color: #205e96; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.partage-choix button:hover { background: #eef5fc; }
