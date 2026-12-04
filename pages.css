@@ -57,7 +57,6 @@ footer a, .breadcrumb a { font-weight: 600; }
 
 /* À propos : les sections partagent le fond de page et le même axe de lecture. */
 .presentation { --titre: var(--panneau-marine); --lien: var(--panneau-marine); }
-.presentation .entete.navigation-site { background: transparent; border: 0; border-radius: 0; padding-inline: 0; }
 .presentation :is(.hero, .final) { margin-top: clamp(32px, 5vw, 54px); }
 .presentation :is(.section, .adn) { margin-top: clamp(24px, 3.5vw, 38px); }
 .presentation :is(.section, .adn) > h2 {
