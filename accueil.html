@@ -1,167 +1,88 @@
-<!DOCTYPE html>
-<html lang="fr">
+<!doctype html>
+<html lang="fr" id="haut">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>À propos de Futéroute | Budget voiture, carburant et péages</title>
-  <meta name="description" content="Découvrez comment fonctionne Futéroute, le calculateur gratuit de budget voiture, ses sources de données et les fonctionnalités accessibles sans compte.">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>À propos de Futéroute · Combien coûte vraiment votre trajet ?</title>
+  <meta name="description" content="Découvrez Futéroute sur un trajet de Bordeaux à Bayonne. Comparez le carburant, les péages et le temps de route avant de partir.">
   <link rel="canonical" href="https://futeroute.fr/accueil.html">
-  <link rel="icon" href="favicon.ico" sizes="any">
-  <link rel="icon" type="image/png" sizes="96x96" href="favicon.png">
-  <link rel="icon" type="image/svg+xml" sizes="any" href="favicon-rat.svg">
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Futéroute",
-    "url": "https://futeroute.fr/",
-    "applicationCategory": "TravelApplication",
-    "operatingSystem": "Web",
-    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-    "description": "Calculateur du coût réel d'un trajet en voiture : carburant au prix du jour, péages, comparaison avec/sans autoroute et station la moins chère sur le trajet."
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "D'où viennent les prix affichés ?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Le prix du carburant est la moyenne France du jour, publiée en données ouvertes par l'État (data.gouv.fr) - et les prix des stations proposées sont ceux déclarés par chaque station. Les péages viennent des tarifs officiels des sociétés d'autoroutes." }
-      },
-      {
-        "@type": "Question",
-        "name": "Faut-il créer un compte ?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Non. Tout fonctionne sans compte, immédiatement. Le compte facultatif permet de retrouver vos véhicules, vos trajets favoris, vos lieux favoris et vos trois derniers lieux sur plusieurs appareils. Il se crée avec votre e-mail et un code à recopier, sans mot de passe." }
-      },
-      {
-        "@type": "Question",
-        "name": "C'est gratuit… où est le piège ?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Il n'y en a pas : pas de pub, pas de version payante, pas de revente de données. Le site s'appuie sur des données publiques et des services gratuits." }
-      },
-      {
-        "@type": "Question",
-        "name": "Comment savez-vous si éviter les péages est « rentable » ?",
-        "acceptedAnswer": { "@type": "Answer", "text": "On compare l'économie de péage au temps supplémentaire passé sur la route (en incluant le carburant du détour). Si l'économie ne vaut pas le temps perdu, on vous le dit clairement, chiffres à l'appui." }
-      },
-      {
-        "@type": "Question",
-        "name": "Ça marche sur téléphone ?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Oui, le site est pensé d'abord pour mobile. Vous pouvez aussi l'ajouter à votre écran d'accueil pour l'utiliser comme une appli." }
-      }
-    ]
-  }
-  </script>
-  <link rel="stylesheet" href="/pages.css">
-<link rel="stylesheet" href="/navigation.css?v=menu-2">
-<script defer src="/navigation.js?v=menu-2"></script>
+  <link rel="icon" href="./favicon-rat.svg" type="image/svg+xml">
+  <link rel="preload" href="./polices/BarlowCondensed-ExtraBold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="./navigation.css">
+  <link rel="stylesheet" href="./apropos-atlas.css">
+  <script defer src="./navigation.js"></script>
 </head>
-<body class="presentation">
-  <div class="page">
+<body>
+  <a class="skip" href="#contenu">Aller au contenu</a>
+  <header class="masthead">
+    <a class="logo" href="https://futeroute.fr/" aria-label="Futéroute, le calculateur">
+      <img src="./futeroute-logo-bandeau.svg" width="1098" height="169" alt="Futéroute">
+    </a>
+    <details class="menu-site">
+      <summary aria-label="Menu principal"><span aria-hidden="true"></span></summary>
+      <nav aria-label="Navigation principale">
+        <a href="https://futeroute.fr/#cout">Calculateur</a>
+        <a href="https://futeroute.fr/#station">Station la moins chère</a>
+        <a href="https://futeroute.fr/trajets/">Trajets les plus recherchés</a>
+        <a href="https://futeroute.fr/trajets/#carte">Carte des trajets</a>
+        <a href="https://futeroute.fr/trajets/comparatif-sans-peages.html">Comparatif sans péages</a>
+        <a href="#haut">À propos</a>
+      </nav>
+    </details>
+  </header>
 
-<header class="entete navigation-site">
-  <a class="marque" href="/" aria-label="Futéroute – calculateur"><img class="logo-bandeau" src="/futeroute-logo-bandeau.svg" width="1098" height="169" alt="Futéroute"></a>
-  <details class="menu-site">
-  <summary aria-label="Menu principal"><span aria-hidden="true"></span></summary>
-  <nav aria-label="Navigation principale">
-    <a href="/#cout">Calculateur</a>
-    <a href="/#station">Station la moins chère</a>
-    <a href="/trajets/">Trajets les plus recherchés</a>
-    <a href="/trajets/#carte">Carte des trajets</a>
-    <a href="/trajets/comparatif-sans-peages.html">Comparatif sans péages</a>
-    <a href="/accueil.html">À propos</a>
-  </nav>
-</details>
-</header>
-
-    <div class="hero">
-      <div class="hero-txt">
-        <h1>À propos de Futéroute</h1>
-        <p class="q">« Combien va <strong>vraiment coûter</strong> ce trajet&nbsp;?&nbsp;»</p>
-        <p class="q">« Ça vaut le coup d'<strong>éviter les péages</strong>&nbsp;?&nbsp;»</p>
-        <p class="q">« Quelle est la <strong>station la moins chère</strong> sur mon trajet&nbsp;?&nbsp;»</p>
-        <p class="rep">Trois questions que tout conducteur se pose avant de partir. <b>Une seule réponse chiffrée</b>, en quelques secondes, à partir de données réelles et à jour.</p>
+  <main id="contenu">
+    <section class="intro" aria-labelledby="titre">
+      <div class="intro-texte">
+        <p class="rubrique">À propos de Futéroute</p>
+        <h1 id="titre">Combien coûte vraiment votre trajet&nbsp;?</h1>
+        <p class="accroche">Futéroute compare le carburant, les péages et le temps de route avant de partir.</p>
       </div>
-      <div class="hero-action">
-        <div class="badges">
-          <span class="badge">✓ 100 % gratuit</span>
-          <span class="badge">✓ Sans compte</span>
-          <span class="badge">✓ Sans pub</span>
-          <span class="badge">Prix carburant du jour</span>
-        </div>
-        <a class="cta" href="./">Calculer mon trajet</a>
-      </div>
-    </div>
+      <img class="carte" src="./carte-bordeaux-bayonne.webp" alt="Carte illustrée des Landes. La mascotte de Futéroute suit la route entre Bordeaux et Bayonne, le long de la côte atlantique." width="793" height="508" fetchpriority="high">
+    </section>
 
-    <div class="section">
-      <h2>Comment ça marche</h2>
-      <div class="steps">
-        <div class="step"><span class="num">1</span><div><b>Entrez votre trajet</b> : départ, arrivée, étapes éventuelles - et votre consommation (ou choisissez un véhicule enregistré).</div></div>
-        <div class="step"><span class="num">2</span><div><b>On calcule tout</b> : carburant au prix moyen du jour, péages au tarif officiel, avec et sans autoroute.</div></div>
-        <div class="step"><span class="num">3</span><div><b>Vous partez informé</b> : le vrai budget, le verdict péages, et la station la moins chère sur votre route.</div></div>
-      </div>
-      <p><a href="/sources-et-methodes.html">Comment Futéroute estime le carburant, les péages et le coût du détour</a></p>
-    </div>
+    <div class="suite">
+      <section class="exemple" aria-labelledby="trajet">
+        <p class="rubrique">Exemple pour un aller simple</p>
+        <h2 id="trajet">Bordeaux <span aria-label="vers">→</span> Bayonne</h2>
+        <dl class="comparaison">
+          <div>
+            <dt>Avec péages</dt>
+            <dd class="prix">36,52 <span>€</span></dd>
+            <dd class="duree">1&nbsp;h&nbsp;55</dd>
+          </div>
+          <div>
+            <dt>Sans péages</dt>
+            <dd class="prix">24,29 <span>€</span></dd>
+            <dd class="duree">2&nbsp;h&nbsp;41</dd>
+          </div>
+        </dl>
+        <p class="bilan"><strong>12,23&nbsp;€ économisés</strong> pour 46&nbsp;min de plus.</p>
+        <a class="calculer" href="https://futeroute.fr/#cout">Calculer mon trajet</a>
+      </section>
 
-    <div class="section">
-      <h2>Ce que vous obtenez</h2>
-      <div class="feats">
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.5m11 0h.5"/></svg><div><b>Le coût réel, pas une estimation vague</b><p>Prix moyen du carburant mis à jour chaque jour (données publiques data.gouv.fr), tarifs officiels des péages, votre consommation réelle. Le budget affiché est celui que vous paierez à l'arrivée.</p></div></div>
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3 3 21m13-18 5 18M12 4v3m0 4v3m0 4v3"/></svg><div><b>Éviter les péages : on tranche pour vous</b><p>Les deux itinéraires sont comparés automatiquement. On ne vous laisse pas avec deux chiffres côte à côte : on vous dit si l'économie vaut le temps passé en plus sur la route.</p></div></div>
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 21h11M5 21V5a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v16M5 10h7m0 3h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0v-6l-4-5"/></svg><div><b>La station la moins chère, sur votre route</b><p>Pas celle à 20 km de l'autoroute : celle qui est vraiment sur votre itinéraire. Et pour les longs trajets à étapes, le détail tronçon par tronçon.</p></div></div>
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.2 18a9 9 0 1 1 15.6 0zM12 14l4-5M6.5 12l1 .5M12 6v1.5"/><circle cx="12" cy="14" r="1.2"/></svg><div><b>Faites le plein au bon moment</b><p>Indiquez la taille de votre réservoir et votre niveau au départ : on vous dit où vous arrêter quand la jauge approchera de la réserve - à la station la moins chère de cette zone.</p></div></div>
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 3v5m8-5v5M5 8h14m-12 0v4a5 5 0 0 0 10 0V8m-5 9v4"/></svg><div><b>Électrique aussi</b><p>Bornes de recharge rapides sur le trajet (base nationale IRVE) et estimation réaliste du coût d'une recharge publique sur autoroute.</p></div></div>
-        <div class="feat"><svg class="ico" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.5 1 6.3-5.6-3-5.6 3 1-6.3-4.5-4.5 6.3-.9z"/></svg><div><b>Vos véhicules et trajets favoris</b><p>Enregistrez vos véhicules (carburant, consommation) et vos trajets habituels : ils restent sur votre appareil. Et si vous voulez les retrouver partout, une synchronisation optionnelle existe : par simple code e-mail, sans mot de passe.</p></div></div>
-      </div>
-    </div>
-
-    <div class="adn">
-      <h2><img class="mascotte-adn" src="/panneaux-voiture.svg" alt="" width="44" height="22"> Notre ADN : un outil, pas une usine à gaz</h2>
-      <div class="adn-cols">
-        <p>Futéroute fait <b>une chose</b> : répondre honnêtement à la question du coût d'un trajet en voiture. Pas de blog envahissant, pas de compte obligatoire, pas de publicité, pas de suggestions touristiques.</p>
-        <p>Les calculs s'appuient sur des <b>données publiques et officielles</b> : prix des carburants publiés chaque jour par l'État, tarifs des sociétés d'autoroutes, base nationale des bornes de recharge. Quand une donnée est une estimation, on vous le dit.</p>
-        <p>Et c'est <b>gratuit, sans piège</b> : pas de version premium, pas de revente de données. Vos favoris restent dans votre navigateur tant que vous n'activez pas la synchronisation.</p>
-      </div>
-    </div>
-
-    <div class="section faq">
-      <h2>Questions fréquentes</h2>
-      <div class="faq-list">
-      <details>
-        <summary>D'où viennent les prix affichés ?</summary>
-        <p>Le prix du carburant est la moyenne France du jour, publiée en données ouvertes par l'État (data.gouv.fr) - et les prix des stations proposées sont ceux déclarés par chaque station. Les péages viennent des tarifs officiels des sociétés d'autoroutes.</p>
-      </details>
-      <details>
-        <summary>Faut-il créer un compte ?</summary>
-        <p>Non. Tout fonctionne sans compte, immédiatement. Le compte facultatif permet de retrouver vos véhicules, vos trajets favoris, vos lieux favoris et vos trois derniers lieux sur plusieurs appareils. Il se crée avec votre e-mail et un code à recopier, sans mot de passe.</p>
-      </details>
-      <details>
-        <summary>C'est gratuit… où est le piège ?</summary>
-        <p>Il n'y en a pas : pas de pub, pas de version payante, pas de revente de données. Le site s'appuie sur des données publiques et des services gratuits.</p>
-      </details>
-      <details>
-        <summary>Comment savez-vous si éviter les péages est « rentable » ?</summary>
-        <p>On compare l'économie de péage au temps supplémentaire passé sur la route (en incluant le carburant du détour). Si l'économie ne vaut pas le temps perdu, on vous le dit clairement, chiffres à l'appui.</p>
-      </details>
-      <details>
-        <summary>Ça marche sur téléphone ?</summary>
-        <p>Oui, le site est pensé d'abord pour mobile. Vous pouvez aussi l'ajouter à votre écran d'accueil pour l'utiliser comme une appli.</p>
-      </details>
+      <div class="complements">
+        <section class="plein" aria-labelledby="plein">
+          <h2 id="plein">Et pour le plein&nbsp;?</h2>
+          <p>Repérez une <a href="https://futeroute.fr/#station">station sur votre route</a> et choisissez où vous arrêter.</p>
+        </section>
+        <section class="faq" aria-labelledby="questions">
+          <h2 id="questions">Questions fréquentes</h2>
+          <details>
+            <summary>D’où viennent les prix&nbsp;?</summary>
+            <p>Pour le carburant, Futéroute utilise la moyenne nationale du jour ou le prix que vous indiquez. Les stations affichent leurs derniers tarifs déclarés. Pour les péages, l’outil utilise les tarifs disponibles des sociétés d’autoroutes.</p>
+            <p>Dans cet <a href="https://futeroute.fr/trajets/bordeaux-bayonne.html">exemple Bordeaux–Bayonne</a>, la voiture consomme 6,6&nbsp;L/100&nbsp;km, avec un SP95-E10 à 1,912&nbsp;€/L le 3 décembre 2026. Les durées sont hors trafic.</p>
+            <p><a href="https://futeroute.fr/sources-et-methodes.html">Consulter les sources et la méthode</a></p>
+          </details>
+          <details>
+            <summary>Faut-il un compte&nbsp;?</summary>
+            <p>Vous pouvez calculer un trajet, chercher une station et garder vos favoris sur cet appareil sans compte. Un compte gratuit permet de retrouver ces favoris sur plusieurs appareils.</p>
+          </details>
+        </section>
       </div>
     </div>
-
-    <div class="final">
-      <p class="accroche titre">Prêt à connaître le vrai prix de votre trajet&nbsp;?</p>
-      <a class="cta" href="./">Calculer mon trajet</a>
-    </div>
-
-    <footer>
-      <a href="/accueil.html">À propos</a> · <a href="/#sourcesCard">Sources et méthodes</a><br>
-      Futéroute - gratuit, sans compte, sans pub.
-    </footer>
-
-  </div>
+  </main>
+  <footer>Gratuit <span>·</span> Sans compte <span>·</span> Sans pub</footer>
 </body>
 </html>
