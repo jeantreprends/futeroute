@@ -2342,11 +2342,13 @@
       <p><strong>Péages</strong> : tarifs officiels des concessionnaires pour une voiture (classe 1), via Vinci Autoroutes (et ViaMichelin en secours). Quand aucun tarif n'est trouvé, on l'indique plutôt que d'inventer un chiffre.</p>
       <p><strong>Bornes électriques</strong> : base nationale IRVE (data.gouv.fr). Le prix de l'électricité est une estimation représentative d'une recharge publique rapide (route/autoroute) : la tarification réelle varie fortement selon la puissance de la borne et l'opérateur (de ~0,30 à ~0,85 €/kWh).</p>
       <p><strong>Limites</strong> : tous les montants sont des estimations. La consommation réelle dépend de la conduite, du chargement et de la météo ; le trafic n'est pas pris en compte dans les durées.</p>
+      <p><strong>Gares et arrêts</strong> · <a href="https://www.data.gouv.fr/datasets/arrets-de-transport-en-france">Point d’accès national aux données de transport</a>, Île-de-France Mobilités, Naolib et SNCF Réseau. Le lieu sélectionné sert de point de départ, d’étape ou d’arrivée en voiture.</p>
       <p><a href="/sources-et-methodes.html">Consulter les sources, les formules et un exemple de calcul</a></p>
     </div>
   </div>
 
 </div>
+<script src="./lieux-transports.js"></script>
 <script src="./fiche-partage.js"></script>
 <script src="./polyline.js"></script>
 <script src="./peages-a69.js?v=1"></script>
@@ -2367,6 +2369,7 @@ let champSuggestions = null;
 let minuterieSuggestions;
 let filtreSuggestions = '';
 let resultatsSuggestions = [];
+let resultatsTransports = [];
 
 // Codes pays ISO 3166-1 alpha-2 pour filtrer les résultats Photon (le reste
 // de l'Europe, la France étant déjà couverte par la BAN dans searchPlaces).
@@ -3442,7 +3445,17 @@ function afficherSuggestions(input) {
   const correspond = label => normaliserAdresse(label).includes(filtreSuggestions);
   groupe('Lieux récents', getLieuxRecents().filter(l => correspond(l.label)), 3);
   const n = groupe('Favoris', favoris.filter(correspond).map(label => ({ label })), 6);
-  if (n < 6) groupe('Suggestions', resultatsSuggestions, 6 - n);
+  const places = 6 - n;
+  if (places > 0) {
+    if (LieuxTransports.explicite(input.value)) {
+      const affiches = groupe('Gares et arrêts', resultatsTransports, places);
+      if (affiches < places) groupe('Suggestions', resultatsSuggestions, places - affiches);
+    } else {
+      const reserve = Math.min(3, resultatsTransports.length, Math.max(0, places - 1));
+      const affiches = groupe('Suggestions', resultatsSuggestions, places - reserve);
+      if (affiches < places) groupe('Gares et arrêts', resultatsTransports, places - affiches);
+    }
+  }
   liste.style.display = vus.size ? 'block' : 'none';
 }
 
@@ -3452,6 +3465,7 @@ function ouvrirFavoris(input) {
   champSuggestions = input;
   filtreSuggestions = '';
   resultatsSuggestions = [];
+  resultatsTransports = [];
   afficherSuggestions(input);
 }
 
@@ -3461,15 +3475,18 @@ function onAutoComplete(input) {
   const valeur = input.value.trim();
   filtreSuggestions = normaliserAdresse(valeur);
   resultatsSuggestions = [];
+  resultatsTransports = [];
   afficherSuggestions(input);
   if (valeur.length < 3) return;
-  const minuterie = minuterieSuggestions = setTimeout(async () => {
-    try {
-      const lieux = await searchPlaces(valeur, 10);
+  const minuterie = minuterieSuggestions = setTimeout(() => {
+    function actualiser(lieux, transports) {
       if (minuterie !== minuterieSuggestions || input.value.trim() !== valeur || !input.isConnected) return;
-      resultatsSuggestions = lieux;
-      afficherSuggestions(input);
-    } catch { /* L’historique et les favoris restent disponibles hors ligne. */ }
+      if (transports) resultatsTransports = lieux;
+      else resultatsSuggestions = lieux;
+      if (!input.parentElement.querySelector('.autocomplete-list').contains(document.activeElement)) afficherSuggestions(input);
+    }
+    searchPlaces(valeur, 10).then(lieux => actualiser(lieux, false)).catch(() => {});
+    LieuxTransports.chercher(valeur).then(lieux => actualiser(lieux, true)).catch(() => {});
   }, 300);
 }
 
@@ -4793,7 +4810,7 @@ async function calculerStationsParTroncon() {
     const badge = buildEcoBadge(t.station.prix, LITRES_PLEIN_MAX_DEFAUT);
     if (badge) contentWrap.appendChild(badge);
 
-    const mapsUrl = `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(t.depart)}&destination=${encodeURIComponent(t.arrivee)}&waypoints=${t.station.lat},${t.station.lon}`;
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(LieuxTransports.pourNavigation(t.depart))}&destination=${encodeURIComponent(LieuxTransports.pourNavigation(t.arrivee))}&waypoints=${t.station.lat},${t.station.lon}`;
     contentWrap.appendChild(buildNavStationRow(t.station, mapsUrl));
     if (select) select.value = String(idx);
     if (mapRef.setSelected) mapRef.setSelected(idx);
@@ -5178,7 +5195,7 @@ function renderArrets(note, arrets, type, depart, arrivee) {
     const badge = buildEcoBadge(a.station.prix, a.litresPlein);
     if (badge) contentWrap.appendChild(badge);
 
-    const mapsUrl = `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(depart)}&destination=${encodeURIComponent(arrivee)}&waypoints=${a.station.lat},${a.station.lon}`;
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(LieuxTransports.pourNavigation(depart))}&destination=${encodeURIComponent(LieuxTransports.pourNavigation(arrivee))}&waypoints=${a.station.lat},${a.station.lon}`;
     contentWrap.appendChild(buildNavStationRow(a.station, mapsUrl));
 
     if (select) select.value = String(idx);
@@ -5322,8 +5339,8 @@ async function rechercherStationSurTrajet() {
     const badge = buildEcoBadge(station.prix, litresPlein);
     if (badge) note.appendChild(badge);
 
-    const origin = encodeURIComponent(depart);
-    const destination = encodeURIComponent(arrivee);
+    const origin = encodeURIComponent(LieuxTransports.pourNavigation(depart));
+    const destination = encodeURIComponent(LieuxTransports.pourNavigation(arrivee));
     const mapsUrl = `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${origin}&destination=${destination}&waypoints=${station.lat},${station.lon}`;
     note.appendChild(buildNavStationRow(station, mapsUrl));
   } else if (!noteAutonomie) {
@@ -5938,6 +5955,10 @@ function parseGPS(texte) {
 }
 
 async function geocode(lieu) {
+  if (LieuxTransports.estLibelle(lieu)) {
+    const arret = await LieuxTransports.resoudre(lieu);
+    return [arret.lng, arret.lat];
+  }
   const gps = parseGPS(lieu);
   if (gps) return gps;
   // Un trajet validé peut attendre une réponse plus longtemps que les suggestions de saisie.
@@ -5962,7 +5983,8 @@ function normaliserTexteVille(s) {
 async function pointVillePourPeage(lieu, coordExacte) {
   if (!lieu || parseGPS(lieu)) return { lieu, coord: coordExacte, change: false };
   try {
-    const results = await searchPlaces(lieu, 5);
+    const results = LieuxTransports.estLibelle(lieu)
+      ? [await LieuxTransports.resoudre(lieu)] : await searchPlaces(lieu, 5);
     if (!results.length) return { lieu, coord: coordExacte, change: false };
     const cle = lieu.trim().toLowerCase();
     const exact = results.find(r => (r.label || '').trim().toLowerCase() === cle);
@@ -7084,9 +7106,10 @@ async function calculer() {
     }
 
     // Liens Maps par option (avec l'évitement correspondant).
-    const origin = encodeURIComponent(lieux[0]);
-    const destination = encodeURIComponent(lieux[lieux.length - 1]);
-    const waypoints = lieux.slice(1, -1).map(l => encodeURIComponent(l)).join('|');
+    const pointsMaps = lieux.map(nom => encodeURIComponent(LieuxTransports.pourNavigation(nom)));
+    const origin = pointsMaps[0];
+    const destination = pointsMaps[pointsMaps.length - 1];
+    const waypoints = pointsMaps.slice(1, -1).join('|');
     let mapsBase = `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${origin}&destination=${destination}`;
     if (waypoints) mapsBase += `&waypoints=${waypoints}`;
     rapide.mapsUrl = mapsBase;
@@ -7210,7 +7233,7 @@ function renderStationsPrixEgaux(note, stations, totalStations, type, depart, ar
     const badge = buildEcoBadge(station.prix, litresPlein);
     if (badge) contentWrap.appendChild(badge);
 
-    const mapsUrl = `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(depart)}&destination=${encodeURIComponent(arrivee)}&waypoints=${station.lat},${station.lon}`;
+    const mapsUrl = `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${encodeURIComponent(LieuxTransports.pourNavigation(depart))}&destination=${encodeURIComponent(LieuxTransports.pourNavigation(arrivee))}&waypoints=${station.lat},${station.lon}`;
     contentWrap.appendChild(buildNavStationRow(station, mapsUrl));
 
     if (select) select.value = String(idx);
