@@ -88,7 +88,7 @@ async function calculateur(rapide, zero, {
     prepareTrainCompare() {}, appendTollVerdict() {},
     STATION_RAYON_KM: 6,
   });
-  const result = await vm.runInContext([lib, func('getRoute', true), func('statutsPeageComplets'), func('statutPeageRoute'),
+  const result = await vm.runInContext([lib, read('lieux-transports.js'), func('getRoute', true), func('statutsPeageComplets'), func('statutPeageRoute'),
     func('alternativeGratuiteDistincte'), func('calculer', true),
     'calculer().then(() => routeOptionsData)'].join('\n'), ctx);
   return {result, recupPrix, recentrages, traceChiffree};
