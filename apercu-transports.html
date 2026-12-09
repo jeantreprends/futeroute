@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Tester les gares et arrêts | Futéroute</title>
+  <link rel="icon" href="./favicon-rat.svg">
+  <link rel="stylesheet" href="./panneaux.css">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #edf1f6; color: #23384d; font: 16px/1.5 system-ui,sans-serif }
+    main { max-width: 700px; margin: 30px auto; padding: 0 16px }
+    header img { width: 194px; max-width: 62%; height: auto; vertical-align: middle }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 12px 0 23px }
+    header span { font-size: .86rem; color: #465c71 }
+    article { background: white; border-radius: 12px; box-shadow: 0 6px 26px #142d4a0b; padding: var(--panneau-marge) }
+    h1 { margin: 0 } h2 { font-size: 19px } p { margin: 14px 0 }
+    label { display: block; font-weight: 700; margin-bottom: 5px }
+    input { width: 100%; padding: 11px 14px; border: 1px solid #bacbdc; border-radius: 8px; background: #f6f9fd; color: #092762; font: inherit }
+    input:focus { outline: 2px solid #1967b9; outline-offset: 1px; background: white }
+    .champ { position: relative; margin: 14px 0 }
+    .liste { position: absolute; z-index: 3; width: 100%; max-height: min(290px,40vh); overflow: auto; overscroll-behavior: contain; background: white; border: 1px solid #1967b9; border-radius: 8px; box-shadow: 0 8px 18px #18344e20 }
+    .liste strong { display: block; padding: 7px 12px 1px; font-size: 12px; color: #536780 }
+    button { font: inherit; cursor: pointer }
+    .liste button { width: 100%; text-align: left; border: none; background: white; padding: 9px 12px; color: #23384d }
+    .liste button:hover,.liste button:focus-visible { background: #edf4fc }
+    .ajouter { border: 0; padding: 0; color: #195e98; font-weight: 650; background: transparent }
+    .action { width: 100%; padding: 11px; border: 0; color: white; background: #1967b9; border-radius: 8px; font-weight: 700; margin-top: 12px }
+    #resultat:not(:empty) { margin-top: 15px; border-top: 1px solid #d8e2eb; padding-top: 15px }
+    a { color: #195e98 } footer { margin: 18px 4px; font-size: 13px; color: #52657a }
+  </style>
+</head>
+<body><main>
+  <header><img src="./futeroute-logo-bandeau.svg" alt="Futéroute"><span>Aperçu de la recherche</span></header>
+  <article id="paramsCard"><div class="section"><h1 class="card-title">Votre trajet</h1>
+    <p>Choisissez une gare, une station de métro, un arrêt de bus ou une adresse pour préparer votre trajet en voiture.</p>
+    <form id="formulaire">
+      <div id="champs"></div>
+      <button class="ajouter" type="button" id="etape">+ Ajouter une étape</button>
+      <button class="action" type="submit">Tester le trajet en voiture</button>
+    </form>
+    <div id="resultat" role="status" aria-live="polite"></div>
+  </div></article>
+  <footer>Gares et arrêts · <a href="./arrets/README.md">Sources du catalogue d’essai</a><br>Adresses · IGN. Itinéraire routier · OSRM, © contributeurs OpenStreetMap.</footer>
+</main><script src="./lieux-transports.js"></script><script src="./apercu-transports.js"></script></body></html>
