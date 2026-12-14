@@ -2293,7 +2293,7 @@
             <div class="param-label">Lieu</div>
             <div class="param-input">
               <div class="autocomplete-wrap">
-                <input type="text" id="stationAdresse" class="point-input" autocomplete="off" placeholder="Adresse ou position actuelle" oninput="onStationAdresseInput(this)" onfocus="ouvrirFavoris(this)">
+                <input type="text" id="stationAdresse" class="point-input" autocomplete="off" placeholder="Adresse ou position actuelle" oninput="onStationAdresseInput(this)" onfocus="onAutoComplete(this)">
                 <button type="button" class="clear-address" aria-label="Effacer le lieu" onclick="effacerAdresse(this)">×</button>
                 <div class="autocomplete-list"></div>
               </div>
@@ -2358,7 +2358,7 @@
   </div>
 
 </div>
-<script src="./lieux-transports.js"></script>
+<script src="./lieux-transports.js?v=gares-villes"></script>
 <script src="./fiche-partage.js"></script>
 <script src="./polyline.js"></script>
 <script src="./peages-a69.js?v=1"></script>
@@ -2377,9 +2377,7 @@ const DEBUG_FORCE_VIAMICHELIN = DEBUG_FORCE_PEAGE === 'viamichelin';
 // Autocomplétion
 let champSuggestions = null;
 let minuterieSuggestions;
-let filtreSuggestions = '';
 let resultatsSuggestions = [];
-let resultatsTransports = [];
 
 // Codes pays ISO 3166-1 alpha-2 pour filtrer les résultats Photon (le reste
 // de l'Europe, la France étant déjà couverte par la BAN dans searchPlaces).
@@ -3516,7 +3514,8 @@ function afficherSuggestions(input) {
   const liste = input.parentElement.querySelector('.autocomplete-list');
   const vus = new Set();
   liste.replaceChildren();
-  const favoris = getFavPlaces();
+  const vide = !input.value.trim();
+  const favoris = vide ? getFavPlaces() : [];
   const favorisParCle = new Set(favoris.map(normaliserAdresse));
   function groupe(titre, propositions, max) {
     const bloc = document.createElement('div');
@@ -3540,62 +3539,63 @@ function afficherSuggestions(input) {
       bloc.appendChild(item);
       if (bloc.childElementCount >= max) break;
     }
-    if (!bloc.childElementCount) return 0;
+    if (!bloc.childElementCount) return;
     bloc.setAttribute('role', 'group');
     bloc.setAttribute('aria-label', titre);
-    const nombre = bloc.childElementCount;
     const entete = document.createElement('div');
     entete.className = 'autocomplete-titre';
     entete.textContent = titre;
     bloc.prepend(entete);
     liste.appendChild(bloc);
-    return nombre;
   }
-  const correspond = label => normaliserAdresse(label).includes(filtreSuggestions);
-  groupe('Lieux récents', getLieuxRecents().filter(l => correspond(l.label)), 3);
-  const n = groupe('Favoris', favoris.filter(correspond).map(label => ({ label })), 6);
-  const places = 6 - n;
-  if (places > 0) {
-    if (LieuxTransports.explicite(input.value)) {
-      const affiches = groupe('Gares et arrêts', resultatsTransports, places);
-      if (affiches < places) groupe('Suggestions', resultatsSuggestions, places - affiches);
-    } else {
-      const reserve = Math.min(3, resultatsTransports.length, Math.max(0, places - 1));
-      const affiches = groupe('Suggestions', resultatsSuggestions, places - reserve);
-      if (affiches < places) groupe('Gares et arrêts', resultatsTransports, places - affiches);
-    }
+  if (vide) {
+    groupe('Lieux récents', getLieuxRecents(), 2);
+    groupe('Favoris', favoris.map(label => ({ label })), 6);
+  } else {
+    groupe('Suggestions', resultatsSuggestions, 6);
   }
   liste.style.display = vus.size ? 'block' : 'none';
 }
 
-function ouvrirFavoris(input) {
-  if (input.readOnly) return;
-  fermerSuggestions();
-  champSuggestions = input;
-  filtreSuggestions = '';
-  resultatsSuggestions = [];
-  resultatsTransports = [];
-  afficherSuggestions(input);
+// Garder le premier résultat d'adresse en tête, sauf demande explicite de transport.
+function melangerSuggestions(lieux, transports, transportExplicite) {
+  if (transportExplicite) return [...transports, ...lieux];
+  const suggestions = [];
+  for (let i = 0; i < Math.max(lieux.length, transports.length); i++) {
+    if (lieux[i]) suggestions.push(lieux[i]);
+    if (transports[i]) suggestions.push(transports[i]);
+  }
+  return suggestions;
 }
 
 function onAutoComplete(input) {
   fermerSuggestions();
+  if (input.readOnly) return;
   champSuggestions = input;
   const valeur = input.value.trim();
-  filtreSuggestions = normaliserAdresse(valeur);
   resultatsSuggestions = [];
-  resultatsTransports = [];
   afficherSuggestions(input);
   if (valeur.length < 3) return;
   const minuterie = minuterieSuggestions = setTimeout(() => {
-    function actualiser(lieux, transports) {
+    const transportExplicite = LieuxTransports.explicite(valeur);
+    let lieux = null;
+    let transports = [];
+    function actualiser() {
       if (minuterie !== minuterieSuggestions || input.value.trim() !== valeur || !input.isConnected) return;
-      if (transports) resultatsTransports = lieux;
-      else resultatsSuggestions = lieux;
-      if (!input.parentElement.querySelector('.autocomplete-list').contains(document.activeElement)) afficherSuggestions(input);
+      // Un arrêt homonyme chargé en premier ne doit pas prendre la place de la ville.
+      if (!lieux && !transportExplicite) return;
+      resultatsSuggestions = melangerSuggestions(lieux || [], transports, transportExplicite);
+      const liste = input.parentElement.querySelector('.autocomplete-list');
+      if (!liste.contains(document.activeElement)) afficherSuggestions(input);
     }
-    searchPlaces(valeur, 10).then(lieux => actualiser(lieux, false)).catch(() => {});
-    LieuxTransports.chercher(valeur).then(lieux => actualiser(lieux, true)).catch(() => {});
+    searchPlaces(valeur, 10).catch(() => []).then(resultats => {
+      lieux = resultats;
+      actualiser();
+    });
+    LieuxTransports.chercher(valeur).then(resultats => {
+      transports = resultats;
+      actualiser();
+    }).catch(() => { /* Les adresses restent disponibles. */ });
   }, 300);
 }
 
@@ -3612,7 +3612,7 @@ document.addEventListener('focusout', e => {
       e.relatedTarget !== champSuggestions && !liste.contains(e.relatedTarget)) fermerSuggestions();
 });
 document.addEventListener('click', e => {
-  if (e.target.matches?.('input.point-input')) ouvrirFavoris(e.target);
+  if (e.target !== champSuggestions && e.target.matches?.('input.point-input')) onAutoComplete(e.target);
 });
 function fermerAuDefilement(e) {
   const liste = e.target.closest?.('.autocomplete-list');
@@ -5777,7 +5777,7 @@ function makePointRow(value) {
   const star = row.querySelector('.fav-star');
   star.addEventListener('click', () => toggleFavPlace(input.value, star));
   row.querySelector('.geoloc-btn').addEventListener('click', e => utiliserPositionDepart(e.currentTarget, input));
-  input.addEventListener('focus', () => ouvrirFavoris(input));
+  input.addEventListener('focus', () => onAutoComplete(input));
   syncStarForInput(input);
   return row;
 }
