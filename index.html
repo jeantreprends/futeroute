@@ -721,6 +721,12 @@
     .save-form { display: none; align-items: center; gap: 6px; margin: 12px 0 8px; }
     .save-form.open { display: flex; }
     .save-form input { flex: 1; min-width: 0; }
+    #vehSaveForm { flex-wrap: wrap; }
+    #vehSaveForm .veh-defaut {
+      display: flex; align-items: center; gap: 8px; flex-basis: 100%; min-height: 32px;
+      color: #465e73; font-size: 13px; font-weight: 500; line-height: 1.4; cursor: pointer;
+    }
+    #vehDefaut { flex: 0 0 15px; width: 15px; height: 15px; accent-color: #1769b4; cursor: pointer; }
     .save-form-btn {
       flex-shrink: 0; width: 34px; height: 34px; border-radius: 10px; border: none;
       font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
@@ -2167,6 +2173,10 @@
       <input type="text" id="vehNom" placeholder="Nom du véhicule (ex : Clio)" maxlength="30" autocomplete="off">
       <button type="button" class="save-form-btn save-form-ok" onclick="confirmerVehicule()" aria-label="Enregistrer le véhicule">✓</button>
       <button type="button" class="save-form-btn save-form-cancel" onclick="toggleVehForm(false)" aria-label="Annuler">✕</button>
+      <label class="veh-defaut">
+        <input type="checkbox" id="vehDefaut">
+        <span id="vehDefautLibelle">Utiliser ce véhicule par défaut sur cet appareil</span>
+      </label>
     </div>
     <section class="saved-menu">
         <h3>Mes véhicules</h3>
@@ -2629,6 +2639,9 @@ window.FUTEROUTE_SUPABASE = window.FUTEROUTE_SUPABASE || window.TRATJET_SUPABASE
 };
 let sbClient = null;
 let sbUser = null;
+// Les liens de trajet peuvent lancer le calcul avant la restauration de la session.
+let signalerComptePret;
+const comptePret = new Promise(resolve => { signalerComptePret = resolve; });
 // Passe à true si la base n'a pas (encore) la colonne "lieux" : on cesse alors
 // de l'envoyer, pour que la synchronisation des véhicules et trajets continue.
 let colonneLieuxAbsente = false;
@@ -2637,10 +2650,10 @@ let syncTimer = null;
 function initCompte() {
   const btn = document.getElementById('accountBtn');
   const cfg = window.FUTEROUTE_SUPABASE;
-  if (!btn || !cfg.url || !cfg.anonKey || typeof supabase === 'undefined') return;
+  if (!btn || !cfg.url || !cfg.anonKey || typeof supabase === 'undefined') return signalerComptePret();
   try {
     sbClient = supabase.createClient(cfg.url, cfg.anonKey);
-  } catch (e) { return; }
+  } catch (e) { return signalerComptePret(); }
   btn.style.display = 'block';
   sbClient.auth.onAuthStateChange((event, session) => {
     if (sbUser?.id !== session?.user?.id) {
@@ -2652,7 +2665,9 @@ function initCompte() {
     // INITIAL_SESSION = session restaurée au chargement de la page : il faut
     // synchroniser là aussi, sinon un appareil déjà connecté ne voit jamais
     // les ajouts/suppressions faits ailleurs entre deux visites.
-    if (event === 'SIGNED_IN' || (event === 'INITIAL_SESSION' && sbUser)) syncDepuisCloud();
+    if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') {
+      syncDepuisCloud().finally(signalerComptePret);
+    }
   });
   afficherErreurLienMagique();
 }
@@ -2679,6 +2694,9 @@ function afficherErreurLienMagique() {
 
 function majCompteUI() {
   const btn = document.getElementById('accountBtn');
+  document.getElementById('vehDefautLibelle').textContent = sbUser
+    ? 'Utiliser ce véhicule par défaut sur mon compte'
+    : 'Utiliser ce véhicule par défaut sur cet appareil';
   btn.classList.toggle('connected', !!sbUser);
   btn.title = sbUser ? 'Connecté : ' + (sbUser.email || '') : 'Mon compte';
   document.getElementById('accountLoggedOut').style.display = sbUser ? 'none' : 'block';
@@ -2823,6 +2841,9 @@ function viderFavorisLocaux() {
     localStorage.removeItem(TRAJETS_KEY);
     localStorage.removeItem(FAV_PLACES_KEY);
   } catch (e) {}
+  toggleVehForm(false);
+  if (vehiculeActif) appliquerVehicule(null);
+  choixVehiculeManuel = false;
   renderVehChips();
   renderTrajetChips();
   document.querySelectorAll('#points .point-input').forEach(syncStarForInput);
@@ -2870,7 +2891,7 @@ async function syncDepuisCloudInterne(id) {
         }
         throw error;
       }
-      const vehicules = fusionnerListes(loadStore(VEHICULES_KEY), data?.vehicules || [], cleVehicule);
+      const vehicules = fusionnerVehicules(loadStore(VEHICULES_KEY), data?.vehicules || []);
       const trajets = fusionnerListes(loadStore(TRAJETS_KEY), data?.trajets || [], cleTrajet);
       const lieuxCloud = Array.isArray(data?.lieux) ? data.lieux : [];
       const favoris = fusionnerListes(getFavPlacesRaw(), lieuxCloud.map(normaliserLieu).filter(Boolean), cleLieu);
@@ -2881,6 +2902,7 @@ async function syncDepuisCloudInterne(id) {
         localStorage.setItem(FAV_PLACES_KEY, JSON.stringify(favoris));
         localStorage.setItem(cleRecents(), JSON.stringify(recents));
       } catch {}
+      actualiserVehiculeApresSync(vehicules);
       renderVehChips();
       renderTrajetChips();
       document.querySelectorAll('#points .point-input').forEach(syncStarForInput);
@@ -3105,6 +3127,60 @@ function trouverInsertionFavori(wrap, x, y) {
 
 // -- Véhicules --
 const CARB_LABELS_VEH = { sp95: 'SP95', gazole: 'Gazole', sp98: 'SP98', gplc: 'GPL', e85: 'E85', electrique: 'Électrique' };
+let vehiculeActif = null;
+let choixVehiculeManuel = false;
+let caseDefautModifiee = false;
+
+// Le choix du défaut a sa propre date. Modifier un profil sur un autre appareil
+// ou réordonner les puces ne doit pas annuler un choix plus récent.
+function fusionnerVehicules(local, cloud) {
+  const vehicules = fusionnerListes(local, cloud, cleVehicule);
+  let choix = null;
+  for (const v of [...local, ...cloud]) {
+    if (!v.defautMaj) continue;
+    if (!choix || v.defautMaj > choix.defautMaj ||
+        (v.defautMaj === choix.defautMaj && cleVehicule(v) > cleVehicule(choix))) choix = v;
+  }
+  if (!choix) return vehicules;
+  return vehicules.map(v => {
+    const { defautMaj, parDefaut, ...profil } = v;
+    if (cleVehicule(v) !== cleVehicule(choix)) return profil;
+    return { ...profil, defautMaj: choix.defautMaj, parDefaut: !v.del && !!choix.parDefaut };
+  });
+}
+function vehiculeParDefaut(vehicules = loadActifs(VEHICULES_KEY)) {
+  return vehicules.find(v => !v.del && v.parDefaut);
+}
+function marquerVehicule(v) {
+  vehiculeActif = v;
+  document.querySelectorAll('#vehChips .saved-chip').forEach(chip => {
+    const actif = chip.dataset.vehicule === cleVehicule(v);
+    chip.classList.toggle('selected', actif);
+    chip.setAttribute('aria-pressed', String(actif));
+  });
+}
+function reglageVehiculeManuel() {
+  choixVehiculeManuel = true;
+  if (vehiculeActif) marquerVehicule(null);
+}
+function actualiserVehiculeApresSync(vehicules) {
+  const actif = vehiculeActif && vehicules.find(v => !v.del && cleVehicule(v) === cleVehicule(vehiculeActif));
+  if (vehiculeActif && !actif) appliquerVehicule(null);
+  if (choixVehiculeManuel || document.getElementById('calcBtn').disabled ||
+      document.querySelector('.page.has-results')) return;
+  const defaut = vehiculeParDefaut(vehicules);
+  if (carburantImpose && defaut?.type !== carburantImpose) return;
+  if (cleVehicule(defaut) !== cleVehicule(vehiculeActif) || defaut?.maj !== vehiculeActif?.maj) {
+    appliquerVehicule(defaut || null);
+  }
+}
+function nouveauTrajetVehicule() {
+  carburantImpose = null;
+  const defaut = vehiculeParDefaut();
+  if (!defaut) return;
+  choixVehiculeManuel = false;
+  appliquerVehicule(defaut);
+}
 function renderVehChips() {
   const wrap = document.getElementById('vehChips');
   if (!wrap) return;
@@ -3113,26 +3189,56 @@ function renderVehChips() {
   document.getElementById('vehEmpty').hidden = vehs.length > 0;
   vehs.forEach((v) => {
     const titre = `${CARB_LABELS_VEH[v.type] || v.type} · ${v.conso} ${v.type === 'electrique' ? 'kWh' : 'L'}/100 km` + (v.capacite && v.type !== 'electrique' ? ` · réservoir ${v.capacite} L` : '');
-    const chip = makeSavedChip('', v.nom, titre,
-      (chip) => appliquerVehicule(v, chip),
+    const chip = makeSavedChip('', v.nom, titre + (v.parDefaut ? ' · Par défaut' : ''),
+      () => {
+        choixVehiculeManuel = true;
+        appliquerVehicule(cleVehicule(vehiculeActif) === cleVehicule(v) ? null : v);
+      },
       () => confirmDelete(document.getElementById('vehChips'), `Supprimer le véhicule « ${v.nom} » ?`, () => {
         // Suppression = pierre tombale datée (voir VEHICULES_KEY), par clé
         // et non par index : la liste brute contient aussi des tombales.
-        const arr = loadStore(VEHICULES_KEY).filter(x => cleVehicule(x) !== cleVehicule(v));
-        arr.push(Object.assign({}, v, { del: true, maj: Date.now() }));
-        saveStore(VEHICULES_KEY, arr);
+        const stock = loadStore(VEHICULES_KEY);
+        const cible = stock.find(x => cleVehicule(x) === cleVehicule(v));
+        if (!cible || cible.del) return;
+        cible.del = true;
+        cible.maj = Date.now();
+        if (cible.parDefaut) {
+          cible.parDefaut = false;
+          cible.defautMaj = Math.max(cible.maj, cible.defautMaj + 1);
+        }
+        saveStore(VEHICULES_KEY, stock);
+        if (cleVehicule(vehiculeActif) === cleVehicule(v)) appliquerVehicule(null);
         renderVehChips();
       }));
+    chip.dataset.vehicule = cleVehicule(v);
     if (vehs.length > 1) activerDeplacementFavori(chip, wrap, VEHICULES_KEY, cleVehicule, cleVehicule(v));
     wrap.appendChild(chip);
   });
+  marquerVehicule(vehiculeActif);
 }
 function toggleVehForm(open) {
+  caseDefautModifiee = false;
   document.getElementById('vehSaveBtn').style.display = open ? 'none' : 'flex';
   document.getElementById('vehSaveForm').classList.toggle('open', open);
-  if (open) document.getElementById('vehNom').focus();
-  else document.getElementById('vehNom').value = '';
+  const nom = document.getElementById('vehNom');
+  nom.value = open && vehiculeActif ? vehiculeActif.nom : '';
+  document.getElementById('vehDefaut').checked = open && !!nom.value &&
+    cleVehicule(vehiculeParDefaut()) === nom.value.trim().toLowerCase();
+  if (open) {
+    nom.focus();
+    nom.select();
+  }
 }
+document.getElementById('vehNom').addEventListener('input', e => {
+  const defaut = vehiculeParDefaut();
+  if (defaut && !caseDefautModifiee) {
+    document.getElementById('vehDefaut').checked = cleVehicule(defaut) === e.target.value.trim().toLowerCase();
+  }
+});
+document.getElementById('vehDefaut').addEventListener('change', () => { caseDefautModifiee = true; });
+document.getElementById('vehSaveForm').addEventListener('keydown', e => {
+  if (e.key === 'Enter') e.stopPropagation();
+});
 function confirmerVehicule() {
   const nom = document.getElementById('vehNom').value.trim();
   if (!nom) { document.getElementById('vehNom').focus(); return; }
@@ -3152,28 +3258,33 @@ function confirmerVehicule() {
   }
   const arr = stock.filter(v => cleVehicule(v) !== nom.toLowerCase());
   veh.maj = Date.now();
+  const coche = document.getElementById('vehDefaut').checked;
+  if (coche || precedent?.parDefaut) {
+    veh.parDefaut = coche;
+    veh.defautMaj = Math.max(veh.maj, ...stock.map(v => (v.defautMaj || 0) + 1));
+  } else if (precedent?.defautMaj) {
+    veh.parDefaut = false;
+    veh.defautMaj = precedent.defautMaj;
+  }
   arr.push(veh);
-  saveStore(VEHICULES_KEY, arr);
+  saveStore(VEHICULES_KEY, fusionnerVehicules(arr, []));
+  carburantImpose = null;
+  choixVehiculeManuel = !coche;
+  marquerVehicule(veh);
   toggleVehForm(false);
   renderVehChips();
 }
-function appliquerVehicule(v, chip) {
-  // '#trajetChips' préservé partout : appliquer un véhicule ne doit pas
-  // effacer un trajet déjà mis en avant - les deux peuvent être actifs
-  // en même temps.
-  const btn = document.querySelector(`#carbChoices .carb-choice[data-value="${v.type}"]`);
-  if (btn) setCarburant(v.type, btn, '#trajetChips');
-  // Après setCarburant : majUniteConso peut avoir remis une conso par défaut.
-  if (isFinite(v.conso)) consoSet(v.conso, '#trajetChips');
-  if (v.capacite && v.type !== 'electrique') {
-    const cap = document.getElementById('reservoirCapacite');
-    cap.value = v.capacite;
-    document.getElementById('reservoirCapaciteVal').textContent = Math.round(v.capacite) + ' L';
-  }
-  resetResultat('#trajetChips');
-  // Après resetResultat() (qui efface toute sélection précédente sauf le
-  // trajet) : marque ce véhicule comme actuellement appliqué.
-  if (chip) chip.classList.add('selected');
+function appliquerVehicule(v) {
+  const type = v?.type || 'sp95';
+  const btn = Array.from(document.querySelectorAll('#carbChoices .carb-choice'))
+    .find(b => b.dataset.value === type);
+  if (!btn) return;
+  if (document.getElementById('carburant').value !== type) setCarburant(type, btn, '#trajetChips');
+  consoSet(Number(v?.conso) || (type === 'electrique' ? CONSO_ELECTRIQUE_DEFAUT : CONSO_THERMIQUE_DEFAUT), '#trajetChips');
+  const cap = document.getElementById('reservoirCapacite');
+  cap.value = v?.capacite || cap.defaultValue;
+  document.getElementById('reservoirCapaciteVal').textContent = cap.value + ' L';
+  marquerVehicule(v);
 }
 
 // -- Trajets favoris --
@@ -3200,8 +3311,7 @@ function renderTrajetChips() {
 }
 
 // Remet le trajet à zéro : départ, arrivée et étapes vidés, résultats
-// masqués. Ne touche pas au véhicule (carburant, consommation, réservoir) ni
-// aux favoris enregistrés : on réinitialise l'itinéraire, pas les réglages.
+// masqués. Un nouveau trajet reprend le véhicule par défaut, s’il existe.
 function reinitialiserTrajet() {
   const container = pointsEl();
   container.textContent = '';
@@ -3221,6 +3331,7 @@ function reinitialiserTrajet() {
   routeOptionsData = null;
   lastStationSurTrajet = null;
   lastStationSearch = null;
+  nouveauTrajetVehicule();
   resetResultat();
 }
 function toggleTrajetForm(open) {
@@ -3263,16 +3374,14 @@ function confirmerTrajet() {
   renderTrajetChips();
 }
 function appliquerTrajet(t, chip) {
-  // '#vehChips' préservé : appliquer un trajet ne doit pas effacer un
-  // véhicule déjà mis en avant - voir le commentaire équivalent dans
-  // appliquerVehicule().
+  // Respecter un véhicule choisi avant de remplir le premier itinéraire.
+  const points = getPoints();
+  if (points[0] && points.at(-1) && cleTrajet({ points }) !== cleTrajet(t)) nouveauTrajetVehicule();
   const container = pointsEl();
   container.textContent = '';
   t.points.forEach(p => container.appendChild(makePointRow(p)));
   refreshPoints();
-  resetResultat('#vehChips');
-  // Après resetResultat() (qui efface toute sélection précédente sauf le
-  // véhicule) : marque ce trajet comme actuellement appliqué.
+  resetResultat();
   if (chip) chip.classList.add('selected');
 }
 
@@ -3692,6 +3801,7 @@ let carburantTypePrecedent = null;
 // à jour la valeur cachée + l'état visuel, puis déclenche les mêmes mises à
 // jour que l'ancien onchange du <select>.
 function setCarburant(value, btn, keepScope) {
+  if (!keepScope && document.getElementById('carburant').value !== value) reglageVehiculeManuel();
   document.getElementById('carburant').value = value;
   document.querySelectorAll('#carbChoices .carb-choice').forEach(b => b.classList.toggle('active', b === btn));
   resetResultat(keepScope);
@@ -3780,14 +3890,8 @@ function setLoading(on) {
   document.getElementById('calcBtn').disabled = on;
   document.getElementById('calcBtnWrap').classList.toggle('loading', on); // fait rouler la voiture-rat au-dessus du bouton
 }
-// keepScope : sélecteur d'un groupe de chips (ex. '#vehChips') à laisser
-// tel quel - utilisé par appliquerVehicule/appliquerTrajet, qui appellent
-// resetResultat() pour masquer d'anciens résultats sans effacer la
-// sélection de l'AUTRE catégorie (on doit pouvoir avoir un trajet ET un
-// véhicule tous les deux mis en avant en même temps). Sans keepScope
-// (changement de n'importe quel autre paramètre), les deux catégories sont
-// réinitialisées : plus rien ne garantit alors qu'elles correspondent
-// encore à l'état actuel.
+// Les changements de trajet, de prix ou de passagers conservent le véhicule.
+// Seule une modification de ses caractéristiques retire sa sélection.
 // Ne masque plus le résultat : changer un paramètre après un premier calcul
 // laisse l'ancien résultat affiché (devenu simplement obsolète) le temps
 // qu'on relance "Calculer" - plutôt que de le faire disparaître à chaque
@@ -3796,10 +3900,9 @@ function setLoading(on) {
 // revienne en deux colonnes au calcul suivant.
 function resetResultat(keepScope) {
   hideError();
-  document.querySelectorAll('.saved-chip.selected').forEach(c => {
-    if (keepScope && c.closest(keepScope)) return;
-    c.classList.remove('selected');
-  });
+  if (keepScope !== '#trajetChips') {
+    document.querySelector('#trajetChips .selected')?.classList.remove('selected');
+  }
 }
 
 // Bascule principale : Coût carburant (trajet complet) / Station la moins
@@ -3855,6 +3958,7 @@ const CONSO_MIN = 1, CONSO_MAX = 30, CONSO_PPU = 60; // px par L/100km
 function consoValeur() { return parseFloat(document.getElementById('conso').value) || 6.6; }
 function consoSet(v, doReset) {
   v = Math.min(CONSO_MAX, Math.max(CONSO_MIN, Math.round(v * 10) / 10));
+  if (doReset === true && consoValeur() !== v) reglageVehiculeManuel();
   document.getElementById('conso').value = v.toFixed(1);
   const disp = document.getElementById('consoVal');
   if (disp) disp.value = v.toFixed(1).replace('.', ',');
@@ -4028,6 +4132,7 @@ function equivalentReservoir(litres) {
     equivTimer = setTimeout(() => msg.classList.remove('show'), 1200);
   }
   cap.addEventListener('input', () => {
+    reglageVehiculeManuel();
     document.getElementById('reservoirCapaciteVal').textContent = cap.value + ' L';
     showEquiv();
   });
@@ -4094,12 +4199,14 @@ async function chargerPrix() {
 const carburantDuLien = new URLSearchParams(location.search).get('carburant');
 const choixDuLien = Array.from(document.querySelectorAll('#carbChoices .carb-choice'))
   .find(bouton => bouton.dataset.value === carburantDuLien);
-if (choixDuLien) {
-  setCarburant(carburantDuLien, choixDuLien);
-} else {
-  chargementPrixCarburant = chargerPrix();
-  majUniteConso();
+let carburantImpose = choixDuLien ? carburantDuLien : null;
+if (choixDuLien) setCarburant(carburantDuLien, choixDuLien, '#trajetChips');
+const vehiculeInitial = vehiculeParDefaut();
+if (vehiculeInitial && (!carburantImpose || vehiculeInitial.type === carburantImpose)) {
+  appliquerVehicule(vehiculeInitial);
 }
+if (!chargementPrixCarburant) chargementPrixCarburant = chargerPrix();
+majUniteConso();
 
 // Distance à vol d'oiseau (km), pour situer la station la moins chère trouvée.
 function distKm(lat1, lon1, lat2, lon2) {
@@ -5928,6 +6035,7 @@ function chargerRechercheDepuisLien() {
 // Le formulaire station et les fiches trajet lancent le même calcul. Attendre
 // la requête effective évite de perdre la recherche sur une connexion lente.
 async function autoCalculerDepuisLien(depart, arrivee) {
+  await Promise.race([comptePret, new Promise(resolve => setTimeout(resolve, 5000))]);
   const chargementInitial = chargementPrixCarburant;
   await chargementInitial;
   const lieux = getPoints();
@@ -7194,7 +7302,9 @@ async function calculer() {
   }
 }
 
-document.addEventListener('keydown', e => { if (e.key === 'Enter') calculer(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.target.closest?.('#vehChips')) calculer();
+});
 
 
 // --- TEST UX : stations ex æquo ---
