@@ -85,7 +85,10 @@ const LieuxTransports = (() => {
       const mots = (nomCle + ' ' + commune).split(' ');
       if (!suite.every(s => mots.some(m => m.startsWith(s)))) continue;
       let rang = 4;
-      if (nomCle === terme || nomCle + ' ' + commune === terme) rang = 0;
+      // « Paris » doit proposer les gares parisiennes avant les arrêts « Paris » d’autres villes.
+      const villeGare = commune.replace(/ [0-9]+(?:er|e) arrondissement$/, '');
+      if (!mode && type === 'Gare' && villeGare === terme) rang = -1;
+      else if (nomCle === terme || nomCle + ' ' + commune === terme) rang = 0;
       else if (nomCle.startsWith(terme + ' ') || nomCle === premier) rang = 1;
       else if (nomCle.startsWith(terme)) rang = 2;
       candidats.push({ ligne, rang });
