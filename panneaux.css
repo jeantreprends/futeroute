@@ -98,7 +98,7 @@
   white-space: nowrap;
 }
 #modeStation .station-fields > .section-carburant {
-  padding: 14px 12px;
+  padding: 14px 0;
   border-radius: 8px;
 }
 .prix-trajet .prix-aller {
