@@ -38,10 +38,12 @@ const StationsProximite = (() => {
     return stations;
   }
 
-  function trier(stations, tri) {
+  function trier(stations, tri, decroissant = false) {
+    // En cas d'égalité, toujours privilégier la plus proche ou la moins chère.
+    const sens = decroissant ? -1 : 1;
     return stations.slice().sort((a, b) => tri === 'distance'
-      ? a.distance - b.distance || a.prix - b.prix
-      : a.prix - b.prix || a.distance - b.distance);
+      ? sens * (a.distance - b.distance) || a.prix - b.prix
+      : sens * (a.prix - b.prix) || a.distance - b.distance);
   }
 
   const prix = s => s.prix.toFixed(3).replace('.', ',') + ' €';
@@ -200,13 +202,13 @@ const StationsProximite = (() => {
       const th = element('th', entete);
       th.scope = 'col';
       const btn = bouton(th, '', texte, () => {
-        if (recherche.tri === cle) return;
+        recherche.decroissant = recherche.tri === cle && !recherche.decroissant;
         recherche.tri = cle;
         classer();
       });
-      btn.setAttribute('aria-label', cle === 'prix' ? 'Trier du moins cher au plus cher' : 'Trier du plus proche au plus éloigné');
-      tris[cle] = element('span', btn);
-      tris[cle].setAttribute('aria-hidden', 'true');
+      const fleche = element('span', btn);
+      fleche.setAttribute('aria-hidden', 'true');
+      tris[cle] = { th, btn, texte, fleche };
     }
     const corps = table.createTBody();
     let ordre, selection = null;
@@ -247,9 +249,9 @@ const StationsProximite = (() => {
       }
     }
 
-    function ajouterLignes() {
+    function ajouterLignes(quantite = 10) {
       const debut = corps.rows.length;
-      for (const s of ordre.slice(debut, debut + 10)) {
+      for (const s of ordre.slice(debut, debut + quantite)) {
         const row = corps.insertRow();
         const meilleur = s.prix === meilleure.prix;
         row.classList.toggle('sp-meilleur', meilleur);
@@ -269,14 +271,19 @@ const StationsProximite = (() => {
     }
 
     function classer() {
-      for (const [cle, fleche] of Object.entries(tris)) {
-        const actif = recherche.tri === cle;
-        fleche.textContent = actif ? ' ↑' : ' ⇅';
-        fleche.closest('th').setAttribute('aria-sort', actif ? 'ascending' : 'none');
+      const { tri, decroissant } = recherche;
+      for (const [cle, { th, btn, texte, fleche }] of Object.entries(tris)) {
+        const actif = tri === cle;
+        fleche.textContent = actif ? (decroissant ? ' ↓' : ' ↑') : ' ⇅';
+        if (actif) th.setAttribute('aria-sort', decroissant ? 'descending' : 'ascending');
+        else th.removeAttribute('aria-sort');
+        const prochain = actif && !decroissant ? 'décroissant' : 'croissant';
+        btn.setAttribute('aria-label', texte + ', trier par ordre ' + prochain);
       }
-      ordre = recherche.tri === 'prix' ? parPrix : trier(stations, 'distance');
+      ordre = tri === 'prix' && !decroissant ? parPrix : trier(stations, tri, decroissant);
+      const visibles = corps.rows.length || 10;
       corps.replaceChildren();
-      ajouterLignes();
+      ajouterLignes(visibles);
     }
     classer();
     return fermer;

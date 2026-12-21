@@ -1983,7 +1983,7 @@
   </script>
 <link rel="stylesheet" href="/navigation.css?v=intro-mobile-2">
 <link rel="stylesheet" href="/panneaux.css">
-<link rel="stylesheet" href="./stations-proximite.css">
+<link rel="stylesheet" href="./stations-proximite.css?v=tri-2">
 <script defer src="/navigation.js?v=menu-2"></script>
 </head>
 <body>
@@ -2360,7 +2360,7 @@
 </div>
 <script src="./lieux-transports.js?v=gares-villes"></script>
 <script src="./fiche-partage.js"></script>
-<script src="./stations-proximite.js"></script>
+<script src="./stations-proximite.js?v=tri-2"></script>
 <script src="./polyline.js"></script>
 <script src="./peages-a69.js?v=1"></script>
 <script src="./villes-peages.js?v=1"></script>
@@ -5575,7 +5575,7 @@ async function rechercherStationStandalone() {
     const coords = stationGeoCoords || await geocode(adresse);
     if (version !== versionRechercheStation) return;
     if (!stationGeoCoords && historique === cleRecents()) memoriserLieux([adresse]);
-    lastStationSearchStandalone = { lat: coords[1], lon: coords[0], type, rayon: STATION_RAYON_KM, mode: 'min', tri: 'prix' };
+    lastStationSearchStandalone = { lat: coords[1], lon: coords[0], type, rayon: STATION_RAYON_KM, mode: 'min', tri: 'prix', decroissant: false };
     await afficherStationStandalone();
   } catch(e) {
     if (version === versionRechercheStation) showStationError('⚠️ ' + (e.message || 'Erreur inconnue.'));
