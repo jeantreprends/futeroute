@@ -38,6 +38,16 @@ test('Les deux tris conservent les ex æquo et privilégient la proximité à pr
   assert.deepEqual(noms(stations), ['A', 'B', 'C', 'D']);
 });
 
+test('Le tri décroissant inverse la colonne choisie sans inverser le départage ni modifier le meilleur prix', () => {
+  const lot = [station('A', 1.99, 48.012), station('B', 1.8, 48.04),
+    station('C', 1.8, 48.03), station('D', 1.905, 48.012)];
+  const parPrix = trier(extraire(lot, 'e10_prix', 48, 2, 8), 'prix');
+  const noms = liste => Array.from(liste, s => s.nom);
+  assert.deepEqual(noms(trier(parPrix, 'prix', true)), ['A', 'D', 'C', 'B']);
+  assert.deepEqual(noms(trier(parPrix, 'distance', true)), ['B', 'C', 'D', 'A']);
+  assert.deepEqual(noms(parPrix), ['C', 'B', 'D', 'A']);
+});
+
 test('Le meilleur prix exclut ruptures, doublons, relevés anciens et prix non valides pour ce carburant', () => {
   const lot = [station('A', 1, 48, {e10_rupture_type: 'temporaire'}),
     station('B', 1.2, 48, {e10_maj: '2021-01-01'}), station('C', -1, 48),
