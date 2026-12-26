@@ -1266,15 +1266,22 @@
     .src-note { font-size: 10px; font-weight: 500; color: #a4b0bd; }
     .cost-chip-src { margin-top: 4px; text-align: left; }
 
-    /* Pied de page : lien discret vers les sources et la méthode. */
+    /* Guides en bas du calculateur et de la recherche de stations. */
     .guides-trajet {
-      margin-top: 24px; padding-top: 16px; border-top: 1px solid #d5dfe8;
-      color: #344d65; font-size: .9rem; line-height: 1.55;
+      margin-top: 20px; padding-top: 12px; border-top: 1px solid #dce4ec;
+      color: #596c7f; font-size: .75rem; line-height: 1.45;
     }
-    .guides-trajet h2 { font-size: 1rem; margin-bottom: 5px; }
-    .guides-trajet a { color: #205e96; text-underline-offset: 3px; }
-    .guides-trajet li { list-style: none; margin-block: 4px; }
+    .guides-trajet h2 { font-size: .8125rem; font-weight: 600; margin-bottom: 2px; }
+    .guides-trajet li { list-style: none; }
+    .guides-trajet a {
+      display: block; width: fit-content; padding-block: 4px; text-wrap: balance;
+      color: inherit; text-decoration-color: #b7c5d2; text-underline-offset: 2px;
+    }
+    .guides-trajet a:is(:hover, :focus-visible, :active) {
+      color: #205e96; text-decoration-color: currentColor;
+    }
     .page.has-results .guides-trajet { grid-column: 1 / -1; grid-row: 7; }
+    /* Pied de page : lien discret vers les sources et la méthode. */
     .page-footer { text-align: center; margin: 26px 0 6px; }
     .page-footer button, .page-footer a {
       background: none; border: none; padding: 4px 8px; cursor: pointer;
